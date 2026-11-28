@@ -282,7 +282,9 @@ The initial installation was not reboot-tested. A follow-up reboot during firmwa
 
 The portable `--block-updates` only sets Homebrew's update-host blocking
 flag, effective on reboot. It is opt-in and also prevents normal firmware
-security and bug fixes while enabled. The inherited `tv/updates/` reference
+security and bug fixes while enabled. If requested, this existing operation
+is planned last and checked by readback; an already-enabled flag is reported
+without a redundant write. The inherited `tv/updates/` reference
 is specific to the original firmware; it is not a guarantee that no update
 traffic can leave the TV, especially during early startup. Never interrupt
 an active firmware update. The portable tool does not modify updater
@@ -370,8 +372,9 @@ zero operations. Six supported promotion/ACR settings read back as off.
 Three unsupported or unexpected settings were skipped: `general/sportsAlarm`,
 `option/livePromotion`, and `other/contentRecommendation`.
 Google Assistant was unavailable in the app inventory, so its preload entry
-was not touched. The browser and Magic Link changes are runtime-only on this
-firmware; persistence after reboot was not tested.
+was not touched. A subsequent reboot confirmed that the block list and both
+preload policies reverted to their original values, while the promotion video
+setting remained off. These changes were not reapplied during troubleshooting.
 
 The manual advertising overlays (2/2) and optional-app overlays (12/12)
 were still present. All 13 optional apps plus AirPlay were locked or
@@ -388,6 +391,19 @@ custom Home with cleanup active. No live rollback, fresh installation of
 the exported custom Home, or reboot was performed in this run. Modern
 schemas, held-Home behavior and full restore remain automated-test evidence,
 not hardware acceptance. Launch success is not playback verification.
+
+### HDMI power-sync experiment
+
+After intermittent Homebrew failsafe prompts with a PS5 connected to HDMI 1,
+Auto Power Sync was turned off in LG Settings (Connection > HDMI Device
+Settings); SIMPLINK remained on. A subsequent TV power cycle with the PS5 on
+completed normally, with the startup flag cleared, SSH available and all
+14 overlays present. This is one successful test, not proof of the original
+cause. The exact setting `other/simplinkAutoPowerOn` read back as `off`, while
+`other/simplinkEnable` was `on`. The optional `--disable-auto-power-sync`
+uses only the recognized on/off setting, leaves SIMPLINK unchanged, and
+records the original value for restore. It affects all HDMI devices, not just
+HDMI 1; optical audio does not carry HDMI-CEC commands.
 
 ## Development and privacy
 

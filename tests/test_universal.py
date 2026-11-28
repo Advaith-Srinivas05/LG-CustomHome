@@ -30,6 +30,8 @@ class Remote:
         self.settings = {
             ("general", "homePromotion"): "on",
             ("option", "livePlus"): "off",
+            ("other", "simplinkAutoPowerOn"): "on",
+            ("other", "simplinkEnable"): "on",
         }
         self.flag = False
         self.writes = []
@@ -144,11 +146,15 @@ class Universal(unittest.TestCase):
         import io
         from unittest.mock import patch
 
-        for flags in ([], ["--profile", "minimal", "--custom-home"]):
+        for flags in (
+            [],
+            ["--profile", "minimal", "--custom-home"],
+            ["--disable-auto-power-sync", "--block-updates"],
+        ):
             with self.subTest(flags=flags), tempfile.TemporaryDirectory() as temp:
                 r = HomeRemote()
                 r.binding = "fixture"
-                before = copy.deepcopy((r.files, r.policies, r.settings, r.chain))
+                before = copy.deepcopy((r.files, r.policies, r.settings, r.chain, r.flag))
                 journal = Path(temp) / "private/universal-state.json"
 
                 def invoke(action, *options):
@@ -186,7 +192,7 @@ class Universal(unittest.TestCase):
                 self.assertEqual(journal.read_bytes(), recorded)
                 self.assertIn("Restored;", invoke("restore"))
                 self.assertEqual(invoke("status").count("MATCH "), count)
-                self.assertEqual(before, (r.files, r.policies, r.settings, r.chain))
+                self.assertEqual(before, (r.files, r.policies, r.settings, r.chain, r.flag))
                 self.assertIsNone(r.home_version)
                 self.assertIsNone(r.filter_source)
                 self.assertTrue(journal.exists())
@@ -319,10 +325,17 @@ class Universal(unittest.TestCase):
         r = Remote()
         d = m.Device(r)
         before = copy.deepcopy((r.files, r.policies, r.settings, r.flag))
-        changes, _ = m.plan(d, block_updates=True)
+        changes, _ = m.plan(
+            d, block_updates=True, disable_auto_power_sync=True
+        )
+        self.assertEqual(changes[-1]["kind"], "updates")
+        self.assertEqual(changes[-2]["key"], "simplinkAutoPowerOn")
         with tempfile.TemporaryDirectory() as t:
             path = Path(t) / "journal.json"
             state = m.apply(d, changes, path, "fixture")
+            self.assertEqual(r.settings["other", "simplinkAutoPowerOn"], "off")
+            self.assertEqual(r.settings["other", "simplinkEnable"], "on")
+            self.assertEqual(r.writes[-1], ("setConfiguration", {"blockUpdates": True}))
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
             self.assertTrue(all(c["status"] == "applied" for c in state["changes"]))
             with self.assertRaises(m.Failure):
@@ -330,6 +343,43 @@ class Universal(unittest.TestCase):
             m.restore(d, state, path)
             self.assertEqual(before, (r.files, r.policies, r.settings, r.flag))
             self.assertTrue(path.exists())
+
+    def test_auto_power_sync_is_opt_in_and_already_disabled_is_a_noop(self):
+        r = Remote()
+        d = m.Device(r)
+        changes, _ = m.plan(d)
+        self.assertFalse(any(c.get("key") == "simplinkAutoPowerOn" for c in changes))
+        self.assertFalse(any(c["kind"] == "updates" for c in changes))
+        r.settings["other", "simplinkAutoPowerOn"] = "off"
+        r.flag = True
+        changes, notes = m.plan(d, disable_auto_power_sync=True, block_updates=True)
+        self.assertFalse(any(c.get("key") == "simplinkAutoPowerOn" for c in changes))
+        self.assertFalse(any(c["kind"] == "updates" for c in changes))
+        self.assertIn("HDMI Auto Power Sync is already disabled.", notes)
+        self.assertIn("Homebrew update-host blocking is already enabled.", notes)
+        self.assertFalse(r.writes)
+
+    def test_requested_auto_power_sync_requires_recognized_setting(self):
+        for value in (None, True, "unknown"):
+            with self.subTest(value=value):
+                r = Remote()
+                r.settings["other", "simplinkAutoPowerOn"] = value
+                with self.assertRaisesRegex(m.Failure, "Auto Power Sync.*unsupported"):
+                    m.plan(m.Device(r), disable_auto_power_sync=True)
+                self.assertFalse(r.writes)
+
+    def test_failed_cleanup_does_not_reach_final_update_step(self):
+        r = Remote()
+        device = m.Device(r)
+        changes, _ = m.plan(device, block_updates=True)
+        r.fail_setting = True
+        with tempfile.TemporaryDirectory() as temp:
+            journal = Path(temp) / "state.json"
+            with self.assertRaises(m.Failure):
+                m.apply(device, changes, journal, "fixture")
+            self.assertFalse(r.flag)
+            self.assertFalse(any(write[0] == "setConfiguration" for write in r.writes))
+            self.assertTrue(journal.exists())
 
     def test_failed_restore_retains_retryable_journal(self):
         r = Remote()
@@ -435,6 +485,8 @@ class Universal(unittest.TestCase):
                         "example-tv",
                         "--dry-run",
                         "--custom-home",
+                        "--disable-auto-power-sync",
+                        "--block-updates",
                         "--state",
                         str(p),
                     ],

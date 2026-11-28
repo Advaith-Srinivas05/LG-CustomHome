@@ -621,6 +621,7 @@ def plan(
     keep=(),
     block_updates=False,
     custom_home=False,
+    disable_auto_power_sync=False,
 ):
     apps = device.apps()
     changes, notes = [], []
@@ -732,6 +733,29 @@ def plan(
                 + "/"
                 + key
             )
+    if disable_auto_power_sync:
+        category, key = "other", "simplinkAutoPowerOn"
+        value = device.setting(category, key)
+        if value == "on":
+            changes.append(
+                dict(
+                    kind="setting",
+                    category=category,
+                    key=key,
+                    before="on",
+                    after="off",
+                    label="Disable HDMI Auto Power Sync",
+                )
+            )
+        elif value == "off":
+            notes.append("HDMI Auto Power Sync is already disabled.")
+        else:
+            raise Failure(
+                "Requested Auto Power Sync setting is unsupported; no changes made"
+            )
+        notes.append(
+            "Auto Power Sync affects all HDMI devices; the SIMPLINK setting is unchanged."
+        )
     if block_updates:
         change = dict(kind="updates", label="Enable Homebrew update-host blocking")
         value = device.read(change)
@@ -739,6 +763,8 @@ def plan(
             raise Failure("Requested update blocking is unsupported; no changes made")
         if not value:
             changes.append(dict(change, before=False, after=True))
+        else:
+            notes.append("Homebrew update-host blocking is already enabled.")
         notes.append(
             "Homebrew update-host blocking takes effect on reboot. See the reference guide for scope and limitations."
         )
@@ -845,10 +871,17 @@ def main():
         action="store_true",
         help="Install this checkout's Home launcher and remap a short Home-button press",
     )
+    parser.add_argument(
+        "--disable-auto-power-sync",
+        action="store_true",
+        help="Disable linked HDMI power control without changing SIMPLINK",
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     if args.custom_home and args.action not in ("plan", "apply"):
         parser.error("--custom-home is only used with plan or apply")
+    if args.disable_auto_power_sync and args.action not in ("plan", "apply"):
+        parser.error("--disable-auto-power-sync is only used with plan or apply")
     os.umask(0o077)
     with SSH(args.host, args.identity, args.known_hosts) as remote:
         device = Device(remote)
@@ -860,6 +893,7 @@ def main():
                 args.keep,
                 args.block_updates,
                 custom_home=args.custom_home,
+                disable_auto_power_sync=args.disable_auto_power_sync,
             )
             for change in changes:
                 print("PLAN:", change["label"])

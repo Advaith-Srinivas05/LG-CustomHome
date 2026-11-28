@@ -131,7 +131,10 @@ The journal is retained after restore. Use a new `--state` path for a later appl
 | `--state private/other-tv.json` | Separate journals for different TVs or runs; use the same path for status/restore. |
 | `--identity PATH`, `--known-hosts PATH` | Use explicit SSH key and trusted-host files. |
 | `--region REGION_NAME` | Choose a verified existing regional block-list file when discovery finds several. |
-| `--block-updates` | Optional Homebrew update-host blocking on reboot; also prevents normal firmware security fixes. |
+| `--disable-auto-power-sync` | Disable HDMI-linked power control (all HDMI devices), without changing SIMPLINK. |
+| `--block-updates` | Optional Homebrew update-host blocking on reboot; if requested, verified last. Also prevents normal firmware security fixes. |
+
+If a game console causes unexpected TV power transitions, preview `--disable-auto-power-sync` and use the same flag when applying. This affects all HDMI devices, not just the console; omit the flag if you rely on linked HDMI power. The script does not change the SIMPLINK setting or the HDMI input.
 
 ```sh
 python3 lg-debloat.py --help
@@ -147,7 +150,7 @@ sh tools/check.sh
 
 The checks use local fixtures, and also build a Home IPK if `ares-package` is available. See the [development requirements](docs/reference.md#development-and-privacy).
 
-The 2019-era webOS 4.x reference TV passed a live minimal plan, apply, status, restore preview, and zero-operation replan. YouTube, Plex, HDMI 1, and Home return were checked again after apply. Full live restore, a fresh custom Home installation, and persistence after reboot remain unverified for this portable-tool run. No measured speedup or universal model compatibility is claimed.
+The 2019-era webOS 4.x reference TV passed a live minimal plan, apply, status, restore preview, and zero-operation replan. YouTube, Plex, HDMI 1, and Home return were checked again after apply. A later reboot reverted the block list and both runtime-only preloads; the promotion video setting persisted. Full live restore and a fresh custom Home installation remain unverified. No measured speedup or universal model compatibility is claimed.
 
 See the single [reference guide](docs/reference.md) for manual firmware-specific overlays, AirPlay/optional apps, updates, backups, build steps, recovery and observed results.
 
