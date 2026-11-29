@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "0.2-dev"
+VERSION = "0.2"
 HOME_ID = "org.example.minimalhome"
 STOCK_HOME_ID = "com.webos.app.home"
 HOME_CONFIG = "com.webos.service.config"

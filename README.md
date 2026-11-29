@@ -157,7 +157,7 @@ The journal is retained after restore. Use a new `--state` path for a later appl
 python3 lg-debloat.py --help
 ```
 
-The [standalone v0.1 release](https://github.com/ChrisTitusTech/lg-debloat/releases/tag/v0.1) supports cleanup without custom Home. This checkout is the upcoming 0.2 development version.
+The [standalone v0.1 release](https://github.com/ChrisTitusTech/lg-debloat/releases/tag/v0.1) supports cleanup without custom Home. The [v0.2 release](https://github.com/ChrisTitusTech/lg-debloat/releases/tag/v0.2) includes the setup installers and optional custom Home; use its full source archive for setup.
 
 ## Testing and reference
 
