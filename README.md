@@ -66,7 +66,8 @@ key-authenticated root SSH. [webOS CLI](https://webostv.developer.lge.com/develo
 is included for Developer Mode key retrieval and custom Home. Use `--check-only` to skip prompts/browser
 opening, or `--identity` / `--known-hosts` for explicit SSH files.
 
-Replace `tv` in all commands with your TV's SSH alias or LAN address. Verify the TV's host key before connecting.
+Replace `tv` in all commands with your TV's SSH alias or LAN address.
+The debloat script always logs in as root; `--host root@TV_IP` also works. Verify the TV's host key before connecting.
 
 ```sh
 ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@tv id

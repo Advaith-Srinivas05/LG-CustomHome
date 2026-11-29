@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shlex
 import shutil
@@ -142,8 +142,9 @@ def installer_result(output, uri, status):
 
 class SSH:
     def __init__(self, host, identity=None, known_hosts=None):
+        host = host.removeprefix("root@")
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.:%_-]*", host):
-            raise Failure("Use a hostname, IP address, or SSH alias without a username")
+            raise Failure("Use a hostname, IP address, SSH alias, or root@host; debloat always connects as root")
         self.host = host
         self.temp = tempfile.TemporaryDirectory(prefix="lg-debloat-")
         self.socket = str(Path(self.temp.name) / "ssh.sock")
@@ -644,10 +645,10 @@ def plan(
     if region:
         if not ID.fullmatch(region):
             raise Failure("Invalid region name")
-        files = [f for f in files if Path(f).stem == region]
+        files = [f for f in files if PurePosixPath(f).stem == region]
     if len(files) == 1:
         path = files[0]
-        key = BLOCK_DIRS.get(str(Path(path).parent))
+        key = BLOCK_DIRS.get(str(PurePosixPath(path).parent))
         original = device.remote.read_file(path)
         if (
             not key
@@ -857,7 +858,7 @@ def main():
     parser.add_argument("--version", action="version", version="%(prog)s " + VERSION)
     parser.add_argument("action", choices=["plan", "apply", "status", "restore"])
     parser.add_argument(
-        "--host", required=True, help="Trusted root SSH hostname/IP/alias"
+        "--host", required=True, help="Trusted root SSH hostname/IP/alias (root@ prefix optional)"
     )
     parser.add_argument("--identity")
     parser.add_argument("--known-hosts")

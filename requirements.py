@@ -113,6 +113,8 @@ def main():
                         help='Skip prompts and never open a browser')
     parser.add_argument('--webos', help='LG webOS version, such as 2.0 or 4.5')
     args = parser.parse_args()
+    if args.host:
+        args.host = args.host.removeprefix("root@")
     version = args.webos
     if not version and not args.check_only:
         try:
@@ -171,7 +173,7 @@ def main():
         print('Install Node.js/npm, then install the webOS CLI:')
         print('  npm install -g @webos-tools/cli')
     if not args.host and not args.check_only:
-        args.host = input('TV IP address (shown in TV network settings): ').strip()
+        args.host = input('TV IP address (shown in TV network settings): ').strip().removeprefix('root@')
     if not args.host:
         print('\nRoot SSH has not been verified. Rerun with --host TV_HOST after setup.')
         return 1

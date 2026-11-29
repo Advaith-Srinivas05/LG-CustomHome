@@ -279,6 +279,27 @@ class Universal(unittest.TestCase):
         with self.assertRaisesRegex(m.Failure, "rejected"):
             m.installer_result([ack, '{"statusValue":25}'], "remove", 31)
 
+    def test_remote_paths_are_posix_on_windows(self):
+        from pathlib import PureWindowsPath
+        from unittest.mock import patch
+        for schema in ('legacy', 'modern'):
+            remote = Remote(schema)
+            with patch.object(m, 'Path', PureWindowsPath):
+                changes, _ = m.plan(m.Device(remote), region='TEST')
+            self.assertTrue(changes)
+            self.assertEqual(remote.writes, [])
+
+    def test_root_prefix_and_non_root_user(self):
+        for host in ('tv', 'root@tv'):
+            ssh = m.SSH(host)
+            try:
+                self.assertEqual(ssh.target, 'root@tv')
+                self.assertEqual(ssh.host, 'tv')
+            finally:
+                ssh.temp.cleanup()
+        with self.assertRaises(m.Failure):
+            m.SSH('prisoner@tv')
+
     def test_both_schemas_plan_has_no_writes_and_preserves_other_fields(self):
         for schema in ["legacy", "modern"]:
             r = Remote(schema)
