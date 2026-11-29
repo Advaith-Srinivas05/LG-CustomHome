@@ -6,61 +6,44 @@ No firmware flashing, app-directory deletion, or third-party in-stream ad blocki
 
 ![Custom Home on the reference LG webOS TV](docs/screenshots/custom-home.png)
 
-TV images are actual 1920 x 1080 captures of the reference setup. Terminal captures below replay real script output from the same TV, using `tv` in place of its address and omitting private SSH file paths.
-
 ## 1. Requirements
 
-Signup for a free LG Developer Account here: [https://webostv.developer.lge.com/](https://webostv.developer.lge.com/)
+Before starting, sign up for a free LG Developer Account: [https://webostv.developer.lge.com/](https://webostv.developer.lge.com/)
 
 <img width="451" height="353" alt="image" src="https://github.com/user-attachments/assets/01f68b19-49f9-4cb7-ab48-1a80a066ac37" />
 
 _Note: Click login then look for the signup link below the login button_
 
-Start with the guided setup checklist:
+Install Python 3.9+, Git and OpenSSH, then download and run the setup wizard:
 
 ```sh
+git clone https://github.com/ChrisTitusTech/lg-debloat.git
+cd lg-debloat
 python3 requirements.py --host tv --webos 4.5
 # Include packaging tools for the optional custom Home:
 python3 requirements.py --host tv --custom-home
 ```
 
-The wizard walks through Developer Mode and Homebrew setup, checks computer
-tools, and verifies trusted root SSH. Follow the linked installation instructions
-on the TV; the wizard does not install or root it automatically. Use
-`--check-only` to skip prompts and `--identity` / `--known-hosts` as needed.
-Python 3.9+ is needed to start the wizard. LG webOS 2+ users are guided through
-model/firmware compatibility checks; this is not a guarantee that every TV can
-be rooted or debloated. Supported upstream rooting methods commonly install
-Homebrew automatically, but may require USB and TV-screen interaction. If no
-compatible method is available, setup must stop.
+The wizard checks computer tools and trusted root SSH. If the TV is not rooted,
+it opens the upstream [rooting guide](https://www.webosbrew.org/rooting/).
+Check your exact model and firmware at [Can I Root My TV?](https://cani.rootmy.tv/).
+Rooting and Homebrew installation may require TV/USB steps; webOS 2+ does not
+guarantee compatibility. Developer Mode alone is insufficient.
 
-For root requirements and installation methods, follow the upstream
-[webOS Homebrew rooting guide](https://www.webosbrew.org/rooting/) and check
-your exact model and firmware at [Can I Root My TV?](https://cani.rootmy.tv/).
-When you indicate the TV is not already rooted, the interactive wizard opens
-the rooting guide in your computer's default browser. If opening fails, it prints
-the URL for you to open manually. `--check-only` never opens a browser.
+You need Python 3.9+, Git, OpenSSH, and a rooted TV with Homebrew and
+key-authenticated root SSH. Node.js/npm and the
+[webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)
+are only needed for custom Home. Use `--check-only` to skip prompts/browser
+opening, or `--identity` / `--known-hosts` for explicit SSH files.
 
-- A rooted LG webOS TV with working, trusted, key-authenticated root SSH. Developer Mode alone is not enough.
-- Python 3.9+, Git and OpenSSH on your computer.
-- [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation) (Node.js/npm) only if installing custom Home.
-
-Replace `tv` in the commands below with your TV's SSH alias or LAN address. Verify the TV's host key before connecting.
+Replace `tv` in all commands with your TV's SSH alias or LAN address. Verify the TV's host key before connecting.
 
 ```sh
 ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@tv id
-git clone https://github.com/ChrisTitusTech/lg-debloat.git
-cd lg-debloat
 python3 lg-debloat.py --version
 ```
 
 The SSH command must report UID 0. For connection troubleshooting, see the [reference guide](docs/reference.md#access-and-backups).
-
-| Homebrew Channel | Homebrew settings: root status OK, SSH enabled |
-| --- | --- |
-| ![Homebrew Channel app catalog](docs/screenshots/homebrew-channel.png) | ![Homebrew settings showing root status and SSH enabled](docs/screenshots/homebrew-settings.png) |
-
-The reference TV already had update blocking enabled; this is optional, not required for debloat.
 
 ## 2. Choose and preview your cleanup
 
@@ -70,22 +53,12 @@ python3 lg-debloat.py plan --host tv
 
 The default profile hides installed advertising, Brand Shop and demo tiles, disables supported promotion/ACR settings, and adjusts selected preload policies. It does not lock or uninstall apps. Unsupported settings are skipped.
 
-Example LG settings on the reference TV (menu names vary by firmware):
-
-| General > Additional Settings | Home Settings > Home Promotion off |
-| --- | --- |
-| ![Additional Settings with Quick Start Plus, Live Plus, and Screen Saver Promotion off](docs/screenshots/lg-additional-settings.png) | ![Home Promotion toggled off](docs/screenshots/lg-home-promotion.png) |
-
 For a leaner setup with more built-in tiles hidden:
 
 ```sh
 python3 lg-debloat.py plan --host tv --profile minimal
 python3 lg-debloat.py apply --host tv --profile minimal --dry-run
 ```
-
-Live example: even an already-debloated reference TV had four remaining supported changes. The plan and apply dry-run returned identical output.
-
-![Live minimal plan identifies four remaining operations](docs/screenshots/cli-plan.png)
 
 ### Optional: custom Home
 
@@ -101,10 +74,6 @@ The background download is optional: Home works with a dark fallback. The seven 
 
 The script refuses an unfamiliar key-filter chain or an existing custom Home installation. These input IDs and the long-press fallback are model-dependent.
 
-![Original LG Home launcher ribbon over custom Home](docs/screenshots/lg-home-ribbon.png)
-
-The original LG launcher remains available; this is the reference TV after cleanup, not a before-debloat screenshot.
-
 ## 3. Apply
 
 Review the plan, then apply using the **same options**. For the default profile:
@@ -117,10 +86,6 @@ If you planned the minimal/custom Home setup, append `--profile minimal` or `--p
 
 Keep `private/universal-state.json`: the script records original values before changing anything and verifies each write. The journal is private, tied to the TV's verified SSH host key, and never overwritten by a new apply.
 
-On the reference TV, the minimal profile applied all four remaining operations with a separate journal (`--state`); the existing custom Home was left installed.
-
-![Live apply succeeds and records the private recovery journal](docs/screenshots/cli-apply.png)
-
 ## 4. Verify and undo
 
 ```sh
@@ -129,16 +94,6 @@ python3 lg-debloat.py status --host tv
 
 Test Plex, YouTube, Settings, the inputs you use and both Home-button actions (if custom Home was installed). Reboot when ready, then run status again. Some preload policies are runtime-only and may reset on reboot.
 
-On the reference TV, status matched all four journaled operations and a repeat minimal plan reported **0 operations**. Three unsupported or unexpected settings were skipped; two preload changes are runtime-only.
-
-![Live status matches all four operations and a repeat plan reports zero](docs/screenshots/cli-verified.png)
-
-Live navigation check on the reference TV: select HDMI 1, press OK, then press Home to return. No active HDMI source was connected.
-
-| Select HDMI 1 in custom Home | HDMI 1 opened |
-| --- | --- |
-| ![HDMI 1 tile selected](docs/screenshots/hdmi-selected.png) | ![HDMI 1 input showing No Signal](docs/screenshots/hdmi-input.png) |
-
 To preview and restore the original state:
 
 ```sh
@@ -146,10 +101,6 @@ python3 lg-debloat.py restore --host tv --dry-run
 python3 lg-debloat.py restore --host tv
 python3 lg-debloat.py status --host tv
 ```
-
-On the reference TV, restore preview listed the four operations to undo; no live rollback was performed so the cleanup stayed active.
-
-![Live restore dry-run lists all four rollback operations](docs/screenshots/cli-restore-preview.png)
 
 The journal is retained after restore. Use a new `--state` path for a later apply; do not delete your only recovery record. If a write or restore fails, keep the journal, resolve the error and retry restore.
 
@@ -165,8 +116,6 @@ The journal is retained after restore. Use a new `--state` path for a later appl
 | `--disable-auto-power-sync` | Disable HDMI-linked power control (all HDMI devices), without changing SIMPLINK. |
 | `--block-updates` | Optional Homebrew update-host blocking on reboot; if requested, verified last. Also prevents normal firmware security fixes. |
 
-If a game console causes unexpected TV power transitions, preview `--disable-auto-power-sync` and use the same flag when applying. This affects all HDMI devices, not just the console; omit the flag if you rely on linked HDMI power. The script does not change the SIMPLINK setting or the HDMI input.
-
 ```sh
 python3 lg-debloat.py --help
 ```
@@ -181,7 +130,9 @@ sh tools/check.sh
 
 The checks use local fixtures, and also build a Home IPK if `ares-package` is available. See the [development requirements](docs/reference.md#development-and-privacy).
 
-The 2019-era webOS 4.x reference TV passed a live minimal plan, apply, status, restore preview, and zero-operation replan. YouTube, Plex, HDMI 1, and Home return were checked again after apply. A later reboot reverted the block list and both runtime-only preloads; the promotion video setting persisted. Full live restore and a fresh custom Home installation remain unverified. No measured speedup or universal model compatibility is claimed.
+Validated on a 2019-era webOS 4.x TV. Some changes reset after reboot;
+full live restore and fresh custom Home installation remain unverified.
+No measured speedup or universal compatibility is claimed.
 
 See the single [reference guide](docs/reference.md) for manual firmware-specific overlays, AirPlay/optional apps, updates, backups, build steps, recovery and observed results.
 
