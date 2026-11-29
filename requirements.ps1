@@ -53,11 +53,19 @@ Refresh-Path
 foreach ($command in @('git.exe', 'ssh.exe')) {
     if (-not (Get-Command $command -ErrorAction SilentlyContinue)) { throw "$command is unavailable. Reopen PowerShell and rerun." }
 }
-$python = Get-Command python.exe -ErrorAction SilentlyContinue
-if (-not $python -or $python.Source -like '*\WindowsApps\*') {
-    throw 'Python is unavailable. Reopen PowerShell and rerun.'
+# Prefer the launcher: WindowsApps aliases or an older python.exe can precede a new install.
+$pythonPath = $null
+if (Get-Command py.exe -ErrorAction SilentlyContinue) {
+    $candidate = & py.exe -3 -c 'import sys; assert sys.version_info >= (3,9); print(sys.executable)'
+    if ($LASTEXITCODE -eq 0) { $pythonPath = $candidate }
 }
-& $python.Source -c 'import sys; sys.exit(0 if sys.version_info >= (3,9) else 1)'
-if ($LASTEXITCODE -ne 0) { throw 'Python 3.9+ is required.' }
-& $python.Source (Join-Path $PSScriptRoot 'requirements.py') @wizardArgs
+if (-not $pythonPath) {
+    $python = Get-Command python.exe -ErrorAction SilentlyContinue
+    if ($python -and $python.Source -notlike '*\WindowsApps\*') {
+        $candidate = & $python.Source -c 'import sys; assert sys.version_info >= (3,9); print(sys.executable)'
+        if ($LASTEXITCODE -eq 0) { $pythonPath = $candidate }
+    }
+}
+if (-not $pythonPath) { throw 'Python 3.9+ is unavailable. Reopen PowerShell and rerun.' }
+& $pythonPath (Join-Path $PSScriptRoot 'requirements.py') @wizardArgs
 exit $LASTEXITCODE

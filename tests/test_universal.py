@@ -519,6 +519,22 @@ class Universal(unittest.TestCase):
             self.assertFalse(p.parent.exists())
             self.assertFalse(r.writes)
 
+    def test_windows_ssh_does_not_request_unsupported_multiplexing(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        commands = []
+
+        def run(command, **kwargs):
+            commands.append(command)
+            if '-vv' in command:
+                kwargs['stderr'].write('debug1: Server host key: ssh-ed25519 SHA256:fixture\n')
+            return SimpleNamespace(returncode=0, stdout='0\n')
+
+        with patch.object(m.sys, 'platform', 'win32'), patch.object(m.subprocess, 'run', side_effect=run):
+            with m.SSH('tv') as connection:
+                self.assertTrue(connection.binding)
+        self.assertTrue(all('-S' not in command and '-M' not in command and '-O' not in command for command in commands))
+
     def test_ssh_master_uses_file_for_background_diagnostics(self):
         from unittest.mock import patch
         from types import SimpleNamespace
