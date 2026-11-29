@@ -10,6 +10,20 @@ TV images are actual 1920 x 1080 captures of the reference setup. Terminal captu
 
 ## 1. Requirements
 
+Start with the guided setup checklist:
+
+```sh
+python3 requirements.py --host tv
+# Include packaging tools for the optional custom Home:
+python3 requirements.py --host tv --custom-home
+```
+
+The wizard walks through Developer Mode and Homebrew setup, checks computer
+tools, and verifies trusted root SSH. Follow the linked installation instructions
+on the TV; the wizard does not install or root it automatically. Use
+`--check-only` to skip prompts and `--identity` / `--known-hosts` as needed.
+Python 3.9+ is needed to start the wizard.
+
 - A rooted LG webOS TV with working, trusted, key-authenticated root SSH. Developer Mode alone is not enough.
 - Python 3.9+, Git and OpenSSH on your computer.
 - [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation) (Node.js/npm) only if installing custom Home.
