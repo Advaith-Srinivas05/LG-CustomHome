@@ -173,6 +173,9 @@ class SSH:
                 "-o",
                 "UserKnownHostsFile=" + str(Path(known_hosts).expanduser()),
             ]
+        self.multiplex = sys.platform != "win32"
+        if not self.multiplex:
+            self.options = self.options[:self.options.index("-S")] + self.options[self.options.index("-S") + 2:]
         self.target = "root@" + host
         self.binding = None
 
@@ -184,7 +187,8 @@ class SSH:
                 result = subprocess.run(
                     ["ssh", "-vv"]
                     + self.options
-                    + ["-M", "-o", "ControlPersist=120", "-fnNT", self.target],
+                    + (["-M", "-o", "ControlPersist=120", "-fnNT", self.target]
+                       if self.multiplex else [self.target, "true"]),
                     stdout=subprocess.DEVNULL,
                     stderr=diagnostic,
                     timeout=20,
@@ -197,7 +201,8 @@ class SSH:
                 raise Failure(
                     "Cannot establish authenticated SSH and verified host-key binding"
                 )
-            self._ssh(["-O", "check"])
+            if self.multiplex:
+                self._ssh(["-O", "check"])
             if self.run("id -u").strip() != "0":
                 raise Failure(
                     "Root SSH is required; Developer Mode SSH is insufficient"
@@ -237,6 +242,9 @@ class SSH:
         )
 
     def __exit__(self, *_):
+        if not self.multiplex:
+            self.temp.cleanup()
+            return
         subprocess.run(
             ["ssh"] + self.options + ["-O", "exit", self.target],
             stdout=subprocess.DEVNULL,

@@ -47,7 +47,13 @@ For initial Developer Mode access, the wizard can run `ares-setup-device` and
 `prisoner` on port `9922`, enable Key Server in the TV app, and enter the TV
 passphrase directly into the LG CLI. See [LG's setup instructions](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app).
 Already rooted TVs skip this step. The Developer Mode key does not grant
-Homebrew root access: configure a separate root key and pass it with `--identity`.
+Homebrew root access. After rooting, enable SSH in Homebrew Settings. If the
+root connection fails, choose `setup` in the wizard: it creates a separate key,
+asks SSH to verify the TV host fingerprint and prompt for the initial password
+(default `alpine`), then adds the public key without removing existing keys.
+It verifies root access and prints the next command with the correct key path.
+Choose `retry` after fixing TV/network settings or `quit` to stop. Keep the key
+on your computer; never share its private file. `--check-only` makes no changes.
 
 The wizard checks computer tools and trusted root SSH. If the TV is not rooted,
 it opens the upstream [rooting guide](https://www.webosbrew.org/rooting/).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guided, read-only setup checklist for LG webOS Debloat."""
+"""Guided workstation and TV SSH setup for LG webOS Debloat."""
 
 import argparse
 import importlib.util
@@ -8,6 +8,7 @@ import shutil
 import re
 import sys
 import subprocess
+import shlex
 import webbrowser
 
 
@@ -67,6 +68,40 @@ def setup_developer_key():
     print('Homebrew root:22 needs a separate authorized key; use --identity for that key.')
 
 
+def setup_root_key(host, identity=None, known_hosts=None):
+    """Provision only the public key through Homebrew's initial SSH login."""
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.:%_-]*', host):
+        raise ValueError('Enter a TV IP address or SSH alias without a username.')
+    key = Path(identity).expanduser() if identity else Path.home() / '.ssh' / ('lg-homebrew-' + re.sub(r'[^A-Za-z0-9_-]', '_', host))
+    key.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if not key.exists():
+        print('Creating a separate Homebrew SSH key: ' + str(key))
+        subprocess.run(['ssh-keygen', '-t', 'ed25519', '-N', '', '-f', str(key)], check=True)
+    # Derive the public key from the private key, never copy private material to TV.
+    public = subprocess.run(['ssh-keygen', '-y', '-f', str(key)],
+                            check=True, capture_output=True, text=True).stdout.strip()
+    if not re.fullmatch(r'ssh-(?:ed25519|rsa) [A-Za-z0-9+/=]+(?: .*)?', public):
+        raise ValueError('Expected an Ed25519 or RSA SSH public key.')
+    print('On the TV: open Homebrew > Settings, confirm root status OK and enable SSH.')
+    print('The next login is root on port 22, separate from Developer Mode.')
+    print('Verify the displayed host fingerprint before accepting it.')
+    print('If asked for the initial Homebrew password, its documented default is alpine.')
+    print('If you changed it, enter your current password directly at the SSH prompt.')
+    input('Press Enter when Homebrew SSH is enabled: ')
+    quoted = shlex.quote(public)
+    command = ("set -eu; test \"$(id -u)\" = 0; umask 077; "
+               "mkdir -p /home/root/.ssh; touch /home/root/.ssh/authorized_keys; "
+               "chmod 700 /home/root/.ssh; chmod 600 /home/root/.ssh/authorized_keys; "
+               "grep -qxF " + quoted + " /home/root/.ssh/authorized_keys || "
+               "printf '%s\\n' " + quoted + " >> /home/root/.ssh/authorized_keys")
+    options = ['ssh', '-p', '22', '-o', 'StrictHostKeyChecking=ask',
+               '-o', 'ConnectTimeout=8', '-o', 'IdentitiesOnly=yes', '-i', str(key)]
+    if known_hosts:
+        options += ['-o', 'UserKnownHostsFile=' + str(Path(known_hosts).expanduser())]
+    subprocess.run(options + ['root@' + host, command], check=True)
+    return str(key)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host', help='TV root SSH hostname, IP or alias')
@@ -124,7 +159,7 @@ def main():
     print('\n3. Computer requirements')
     failed = sys.version_info < (3, 9)
     print(('MISSING' if failed else 'OK') + ': Python 3.9+')
-    commands = ['git', 'ssh', 'node', 'npm', 'ares-setup-device', 'ares-novacom']
+    commands = ['git', 'ssh', 'ssh-keygen', 'node', 'npm', 'ares-setup-device', 'ares-novacom']
     if args.custom_home:
         commands += ['ares-package']
     for command in commands:
@@ -135,6 +170,8 @@ def main():
     if args.custom_home:
         print('Install Node.js/npm, then install the webOS CLI:')
         print('  npm install -g @webos-tools/cli')
+    if not args.host and not args.check_only:
+        args.host = input('TV IP address (shown in TV network settings): ').strip()
     if not args.host:
         print('\nRoot SSH has not been verified. Rerun with --host TV_HOST after setup.')
         return 1
@@ -146,15 +183,45 @@ def main():
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
-    try:
-        with module.SSH(args.host, args.identity, args.known_hosts):
-            print('\nOK: trusted, key-authenticated root SSH (UID 0).')
-    except (module.Failure, OSError, TimeoutError) as exc:
-        print('Root SSH check failed: ' + str(exc), file=sys.stderr)
-        return 1
-    print('Requirements checked. Next: python3 lg-debloat.py plan --host TV_HOST')
+    while True:
+        try:
+            with module.SSH(args.host, args.identity, args.known_hosts):
+                print('\nOK: trusted, key-authenticated root SSH (UID 0).')
+            break
+        except (module.Failure, OSError, TimeoutError, subprocess.TimeoutExpired) as exc:
+            print('Root SSH check failed: ' + str(exc), file=sys.stderr)
+            if args.check_only:
+                return 1
+            print('Keep the TV on and connected to the same network as this computer.')
+            answer = input('Set up Homebrew root key, retry, or quit? [setup/retry/quit]: ').strip().lower()
+            if answer == 'retry':
+                continue
+            if answer != 'setup':
+                return 1
+            try:
+                args.identity = setup_root_key(args.host, args.identity, args.known_hosts)
+            except (ValueError, OSError, subprocess.SubprocessError) as error:
+                print('Key setup failed: ' + str(error), file=sys.stderr)
+                print('Existing keys were retained. Check Homebrew SSH settings and retry.')
+    launcher = 'py -3' if sys.platform == 'win32' else 'python3'
+    command = [launcher, 'lg-debloat.py', 'plan', '--host', args.host]
+    if args.identity:
+        command += ['--identity', args.identity]
+    if args.known_hosts:
+        command += ['--known-hosts', args.known_hosts]
+    if args.custom_home:
+        command += ['--custom-home']
+    print('Requirements checked. Run this from the repository folder:')
+    if sys.platform == 'win32':
+        print(subprocess.list2cmdline(['py', '-3'] + command[1:]))
+    else:
+        print(' '.join(shlex.quote(part) for part in command))
     return 0
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (EOFError, KeyboardInterrupt):
+        print('\nSetup cancelled. You can rerun the wizard later.', file=sys.stderr)
+        sys.exit(1)
