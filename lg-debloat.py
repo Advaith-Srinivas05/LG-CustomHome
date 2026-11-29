@@ -151,6 +151,8 @@ class SSH:
         self.options = [
             "-o",
             "BatchMode=yes",
+            "-p",
+            "22",
             "-o",
             "StrictHostKeyChecking=yes",
             "-o",
@@ -172,7 +174,7 @@ class SSH:
         if known_hosts:
             self.options += [
                 "-o",
-                "UserKnownHostsFile=" + str(Path(known_hosts).expanduser()),
+                'UserKnownHostsFile="' + str(Path(known_hosts).expanduser()) + '"',
             ]
         self.multiplex = sys.platform != "win32"
         if not self.multiplex:

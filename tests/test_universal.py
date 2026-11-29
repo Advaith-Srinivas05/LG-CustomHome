@@ -295,6 +295,7 @@ class Universal(unittest.TestCase):
             try:
                 self.assertEqual(ssh.target, 'root@tv')
                 self.assertEqual(ssh.host, 'tv')
+                self.assertEqual(ssh.options[ssh.options.index('-p') + 1], '22')
             finally:
                 ssh.temp.cleanup()
         with self.assertRaises(m.Failure):

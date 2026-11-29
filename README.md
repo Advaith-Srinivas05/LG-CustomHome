@@ -39,6 +39,10 @@ sh requirements.sh --host tv
 
 Both install Python 3.9+, Git, OpenSSH client, Node.js/npm and webOS CLI, then
 launch the TV setup wizard. Windows requires winget (Microsoft App Installer).
+On Linux x64/ARM64, an older distro Node gets a checksum-verified Node 24
+installation under `~/.local/share/lg-debloat/node`; follow the printed PATH
+command for later custom Home builds. Run `sh requirements.sh` as your normal
+user; it requests sudo only for system packages.
 Add `--custom-home` to check custom Home packaging tools. The Python wizard remains available
 as `python3 requirements.py --host tv` for computers already set up.
 

@@ -2,6 +2,7 @@
 """Guided workstation and TV SSH setup for LG webOS Debloat."""
 
 import argparse
+import os
 import importlib.util
 from pathlib import Path
 import shutil
@@ -87,6 +88,8 @@ def setup_root_key(host, identity=None, known_hosts=None):
     print('Verify the displayed host fingerprint before accepting it.')
     print('If asked for the initial Homebrew password, its documented default is alpine.')
     print('If you changed it, enter your current password directly at the SSH prompt.')
+    print('If the TV already has a root key and rejects passwords, quit and rerun')
+    print('with --identity PATH_TO_EXISTING_ROOT_KEY. Developer Mode keys do not work here.')
     input('Press Enter when Homebrew SSH is enabled: ')
     quoted = shlex.quote(public)
     command = ("set -eu; test \"$(id -u)\" = 0; umask 077; "
@@ -97,7 +100,7 @@ def setup_root_key(host, identity=None, known_hosts=None):
     options = ['ssh', '-p', '22', '-o', 'StrictHostKeyChecking=ask',
                '-o', 'ConnectTimeout=8', '-o', 'IdentitiesOnly=yes', '-i', str(key)]
     if known_hosts:
-        options += ['-o', 'UserKnownHostsFile=' + str(Path(known_hosts).expanduser())]
+        options += ['-o', 'UserKnownHostsFile="' + str(Path(known_hosts).expanduser()) + '"']
     subprocess.run(options + ['root@' + host, command], check=True)
     return str(key)
 
@@ -219,6 +222,8 @@ def main():
     if args.custom_home:
         command += ['--custom-home']
     print('Requirements checked. Run this from the repository folder:')
+    if os.environ.get('LG_DEBLOAT_NODE_BIN'):
+        print('export PATH=' + shlex.quote(os.environ['LG_DEBLOAT_NODE_BIN']) + ':"$PATH"')
     if sys.platform == 'win32':
         print(subprocess.list2cmdline(['py', '-3'] + command[1:]))
     else:
