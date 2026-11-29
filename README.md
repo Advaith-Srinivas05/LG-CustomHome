@@ -28,6 +28,13 @@ be rooted or debloated. Supported upstream rooting methods commonly install
 Homebrew automatically, but may require USB and TV-screen interaction. If no
 compatible method is available, setup must stop.
 
+For root requirements and installation methods, follow the upstream
+[webOS Homebrew rooting guide](https://www.webosbrew.org/rooting/) and check
+your exact model and firmware at [Can I Root My TV?](https://cani.rootmy.tv/).
+When you indicate the TV is not already rooted, the interactive wizard opens
+the rooting guide in your computer's default browser. If opening fails, it prints
+the URL for you to open manually. `--check-only` never opens a browser.
+
 - A rooted LG webOS TV with working, trusted, key-authenticated root SSH. Developer Mode alone is not enough.
 - Python 3.9+, Git and OpenSSH on your computer.
 - [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation) (Node.js/npm) only if installing custom Home.

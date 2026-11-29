@@ -7,6 +7,21 @@ from pathlib import Path
 import shutil
 import re
 import sys
+import webbrowser
+
+
+ROOTING_GUIDE = "https://www.webosbrew.org/rooting/"
+
+
+def open_rooting_guide():
+    """Open the upstream fallback, retaining a usable URL on headless systems."""
+    print("Rooting instructions: " + ROOTING_GUIDE)
+    try:
+        opened = webbrowser.open(ROOTING_GUIDE, new=2)
+    except (webbrowser.Error, OSError):
+        opened = False
+    if not opened:
+        print("Could not open a browser. Open the URL above on your computer.")
 
 
 def tv_setup(version):
@@ -39,7 +54,7 @@ def main():
     parser.add_argument('--custom-home', action='store_true',
                         help='Also check tools needed to package custom Home')
     parser.add_argument('--check-only', action='store_true',
-                        help='Skip interactive setup prompts')
+                        help='Skip prompts and never open a browser')
     parser.add_argument('--webos', help='LG webOS version, such as 2.0 or 4.5')
     args = parser.parse_args()
     version = args.webos
@@ -71,6 +86,10 @@ def main():
     print('This wizard does not root the TV or install TV software automatically.\n')
     if not args.check_only:
         try:
+            rooted = input('Is your TV already rooted with Homebrew root status OK? [y/N]: ')
+            if rooted.strip().lower() not in ('y', 'yes'):
+                print('Automatic rooting is unavailable in this wizard. Opening the upstream guide.')
+                open_rooting_guide()
             input('Complete the TV setup above, then press Enter to check this computer: ')
         except (EOFError, KeyboardInterrupt):
             print('\nSetup cancelled.', file=sys.stderr)
