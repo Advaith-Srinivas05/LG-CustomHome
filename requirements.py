@@ -93,7 +93,7 @@ def setup_root_key(host, identity=None, known_hosts=None):
                "mkdir -p /home/root/.ssh; touch /home/root/.ssh/authorized_keys; "
                "chmod 700 /home/root/.ssh; chmod 600 /home/root/.ssh/authorized_keys; "
                "grep -qxF " + quoted + " /home/root/.ssh/authorized_keys || "
-               "printf '%s\\n' " + quoted + " >> /home/root/.ssh/authorized_keys")
+               "printf '\\n%s\\n' " + quoted + " >> /home/root/.ssh/authorized_keys")
     options = ['ssh', '-p', '22', '-o', 'StrictHostKeyChecking=ask',
                '-o', 'ConnectTimeout=8', '-o', 'IdentitiesOnly=yes', '-i', str(key)]
     if known_hosts:
@@ -146,11 +146,12 @@ def main():
         try:
             rooted = input('Is your TV already rooted with Homebrew root status OK? [y/N]: ')
             if rooted.strip().lower() not in ('y', 'yes'):
-                dev_setup = input('Does your chosen rooting method need Developer Mode key setup? [y/N]: ')
+                print('First check which rooting method supports your TV.')
+                open_rooting_guide()
+                dev_setup = input('Does that method need Developer Mode key setup? [y/N]: ')
                 if dev_setup.strip().lower() in ('y', 'yes'):
                     setup_developer_key()
-                print('Automatic rooting is unavailable in this wizard. Opening the upstream guide.')
-                open_rooting_guide()
+                print('Complete the rooting method in the guide before continuing.')
             input('Complete the TV setup above, then press Enter to check this computer: ')
         except (EOFError, KeyboardInterrupt):
             print('\nSetup cancelled.', file=sys.stderr)
@@ -185,6 +186,10 @@ def main():
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
+    if not args.identity:
+        saved_key = Path.home() / '.ssh' / ('lg-homebrew-' + re.sub(r'[^A-Za-z0-9_-]', '_', args.host))
+        if saved_key.is_file():
+            args.identity = str(saved_key)
     while True:
         try:
             with module.SSH(args.host, args.identity, args.known_hosts):

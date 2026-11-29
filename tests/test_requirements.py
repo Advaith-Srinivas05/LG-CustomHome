@@ -28,7 +28,7 @@ class RootSetupTests(unittest.TestCase):
             remote = Path(directory) / 'remote'
             remote.mkdir()
             authorized = remote / 'authorized_keys'
-            authorized.write_text('existing-key\n')
+            authorized.write_text('existing-key')
             for _ in range(2):
                 subprocess.run(['sh', '-c', command], check=True)
             self.assertEqual(authorized.read_text(), 'existing-key\n' + public + '\n')

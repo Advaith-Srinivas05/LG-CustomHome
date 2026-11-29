@@ -53,7 +53,7 @@ asks SSH to verify the TV host fingerprint and prompt for the initial password
 (default `alpine`), then adds the public key without removing existing keys.
 It verifies root access and prints the next command with the correct key path.
 Choose `retry` after fixing TV/network settings or `quit` to stop. Keep the key
-on your computer; never share its private file. `--check-only` makes no changes.
+on your computer; never share its private file. `--check-only` on the Python wizard skips setup; the platform installers still install packages.
 
 The wizard checks computer tools and trusted root SSH. If the TV is not rooted,
 it opens the upstream [rooting guide](https://www.webosbrew.org/rooting/).
@@ -74,7 +74,9 @@ ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@tv id
 python3 lg-debloat.py --version
 ```
 
-The SSH command must report UID 0. For connection troubleshooting, see the [reference guide](docs/reference.md#access-and-backups).
+Use the key path printed by the wizard with `ssh -i KEY_PATH` and append
+`--identity KEY_PATH` to every debloat command below. On Windows, replace
+`python3` with `py -3`. The SSH command must report UID 0. For connection troubleshooting, see the [reference guide](docs/reference.md#access-and-backups).
 
 ## 2. Choose and preview your cleanup
 
