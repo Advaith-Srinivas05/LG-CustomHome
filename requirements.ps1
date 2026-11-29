@@ -55,7 +55,7 @@ Refresh-Path
         Refresh-Path
     }
 }
-foreach ($command in @('git.exe', 'ssh.exe')) {
+foreach ($command in @('git.exe', 'ssh.exe', 'ssh-keygen.exe')) {
     if (-not (Get-Command $command -ErrorAction SilentlyContinue)) { throw "$command is unavailable. Reopen PowerShell and rerun." }
 }
 # Prefer the launcher: WindowsApps aliases or an older python.exe can precede a new install.

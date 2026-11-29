@@ -519,6 +519,33 @@ class Universal(unittest.TestCase):
             self.assertFalse(p.parent.exists())
             self.assertFalse(r.writes)
 
+    def test_windows_host_key_pin_rejects_different_key(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        observed = 'ssh-ed25519 SHA256:fixture'
+        ssh = m.SSH('tv', known_hosts='trusted-hosts')
+        try:
+            def run(command, **kwargs):
+                self.assertIn('StrictHostKeyChecking=accept-new', command)
+                self.assertIn(ssh.target, command)
+                self.assertEqual(command[-1], 'true')
+                (Path(ssh.temp.name) / 'known_hosts').write_text('fixture')
+                kwargs['stderr'].write('Server host key: ' + observed)
+                return SimpleNamespace(returncode=0)
+            with patch.object(m.subprocess, 'run', side_effect=run):
+                ssh.pin_host_key(observed)
+            self.assertIn('HostKeyAlias=lg-debloat-pinned', ssh.options)
+            self.assertTrue(any(option.startswith('UserKnownHostsFile="') for option in ssh.options))
+            self.assertIn('HostKeyAlgorithms=ssh-ed25519', ssh.options)
+            parsed = subprocess.run(['ssh', '-G'] + ssh.options + [ssh.target], capture_output=True, text=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            self.assertIn('hostname tv', parsed.stdout)
+            with patch.object(m.subprocess, 'run', side_effect=run):
+                with self.assertRaises(m.Failure):
+                    ssh.pin_host_key('ssh-ed25519 SHA256:wrong')
+        finally:
+            ssh.temp.cleanup()
+
     def test_windows_ssh_does_not_request_unsupported_multiplexing(self):
         from unittest.mock import patch
         from types import SimpleNamespace
@@ -530,9 +557,10 @@ class Universal(unittest.TestCase):
                 kwargs['stderr'].write('debug1: Server host key: ssh-ed25519 SHA256:fixture\n')
             return SimpleNamespace(returncode=0, stdout='0\n')
 
-        with patch.object(m.sys, 'platform', 'win32'), patch.object(m.subprocess, 'run', side_effect=run):
+        with patch.object(m.sys, 'platform', 'win32'), patch.object(m.subprocess, 'run', side_effect=run), patch.object(m.SSH, 'pin_host_key') as pin:
             with m.SSH('tv') as connection:
                 self.assertTrue(connection.binding)
+        pin.assert_called_once_with('ssh-ed25519 SHA256:fixture')
         self.assertTrue(all('-S' not in command and '-M' not in command and '-O' not in command for command in commands))
 
     def test_ssh_master_uses_file_for_background_diagnostics(self):

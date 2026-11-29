@@ -204,6 +204,8 @@ class SSH:
                 )
             if self.multiplex:
                 self._ssh(["-O", "check"])
+            else:
+                self.pin_host_key(match.group(1))
             if self.run("id -u").strip() != "0":
                 raise Failure(
                     "Root SSH is required; Developer Mode SSH is insufficient"
@@ -213,6 +215,28 @@ class SSH:
         except Exception:
             self.__exit__(None, None, None)
             raise
+
+    def pin_host_key(self, observed):
+        # A no-op probe records the public key through the configured transport.
+        # Compare its fingerprint before using this file for any TV operations.
+        pinned = Path(self.temp.name) / "known_hosts"
+        algorithm = observed.split()[0]
+        if algorithm == "ssh-rsa":
+            algorithm = "rsa-sha2-512,rsa-sha2-256,ssh-rsa"
+        overrides = ["-o", "IgnoreUnknown=KnownHostsCommand",
+                     "-o", "HostKeyAlgorithms=" + algorithm,
+                     "-o", "KnownHostsCommand=none", "-o", 'UserKnownHostsFile="' + str(pinned) + '"',
+                     "-o", "GlobalKnownHostsFile=NUL", "-o", "HostKeyAlias=lg-debloat-pinned",
+                     "-o", "UpdateHostKeys=no"]
+        with tempfile.TemporaryFile(mode="w+") as diagnostic:
+            result = subprocess.run(["ssh", "-vv", "-o", "StrictHostKeyChecking=accept-new"]
+                                    + overrides + self.options + [self.target, "true"],
+                                    stdout=subprocess.DEVNULL, stderr=diagnostic, timeout=20)
+            diagnostic.seek(0)
+            match = re.search(r"Server host key: (\S+ SHA256:\S+)", diagnostic.read())
+        if result.returncode or not match or match.group(1) != observed or not pinned.is_file():
+            raise Failure("Cannot pin the verified TV host key; no changes made")
+        self.options = overrides + self.options
 
     def _ssh(self, extra, data=None):
         result = subprocess.run(
