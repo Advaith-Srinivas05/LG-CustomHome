@@ -38,6 +38,10 @@ python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' || {
 	printf '%s\n' 'Python 3.9+ is required; upgrade your distribution Python.' >&2
 	exit 1
 }
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)' || {
+	printf '%s\n' 'webOS CLI requires Node.js 20+. Upgrade Node.js (or your distribution), then rerun.' >&2
+	exit 1
+}
 if ! command -v ares-setup-device >/dev/null 2>&1 || ! command -v ares-novacom >/dev/null 2>&1 || ! command -v ares-package >/dev/null 2>&1; then
 	run_admin npm install -g @webos-tools/cli
 fi

@@ -38,7 +38,12 @@ if ($capability.State -ne 'Installed') {
 }
 Refresh-Path
 & {
-    if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
+    $nodeReady = $false
+    if (Get-Command node.exe -ErrorAction SilentlyContinue) {
+        & node.exe -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)'
+        $nodeReady = $LASTEXITCODE -eq 0
+    }
+    if (-not $nodeReady -or -not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
         Install-WingetPackage 'OpenJS.NodeJS.LTS'
         Refresh-Path
     }
