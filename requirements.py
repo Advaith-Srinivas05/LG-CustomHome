@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import re
 import sys
+import subprocess
 import webbrowser
 
 
@@ -44,6 +45,26 @@ def tv_setup(version):
     print('Complete any USB or TV-screen steps required by that method, then open')
     print('Homebrew Channel and confirm root status OK before continuing.')
     print('There is no universal automatic rooting method for all LG webOS 2+ TVs.')
+
+
+def setup_developer_key():
+    """Let the LG CLI handle device configuration and secret entry directly."""
+    tools = [shutil.which(name) for name in ('ares-setup-device', 'ares-novacom')]
+    if not all(tools):
+        raise ValueError('Install webOS CLI first: npm install -g @webos-tools/cli')
+    print('Sign up at https://webostv.developer.lge.com/ and sign into the TV Developer Mode app.')
+    print('Enable Developer Mode, reboot if requested, then reopen the app.')
+    print('In the CLI choose add (or modify your existing device), use the TV IP,')
+    print('port 9922 and user prisoner. Keep a separate device name for root SSH.')
+    subprocess.run([tools[0]], check=True)
+    device = input('Device name you configured in the CLI: ').strip()
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', device):
+        raise ValueError('Use a device name containing only letters, numbers, underscores or hyphens.')
+    input('Enable Key Server in the TV Developer Mode app, then press Enter: ')
+    print('Enter the TV passphrase directly into the LG CLI prompt. Do not share it.')
+    subprocess.run([tools[1], '--device', device, '--getkey'], check=True)
+    print('Developer Mode key retrieved. This is prisoner:9922 access, not root SSH.')
+    print('Homebrew root:22 needs a separate authorized key; use --identity for that key.')
 
 
 def main():
@@ -88,18 +109,24 @@ def main():
         try:
             rooted = input('Is your TV already rooted with Homebrew root status OK? [y/N]: ')
             if rooted.strip().lower() not in ('y', 'yes'):
+                dev_setup = input('Does your chosen rooting method need Developer Mode key setup? [y/N]: ')
+                if dev_setup.strip().lower() in ('y', 'yes'):
+                    setup_developer_key()
                 print('Automatic rooting is unavailable in this wizard. Opening the upstream guide.')
                 open_rooting_guide()
             input('Complete the TV setup above, then press Enter to check this computer: ')
         except (EOFError, KeyboardInterrupt):
             print('\nSetup cancelled.', file=sys.stderr)
             return 1
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            print('Developer Mode setup failed: ' + str(exc), file=sys.stderr)
+            return 1
     print('\n3. Computer requirements')
     failed = sys.version_info < (3, 9)
     print(('MISSING' if failed else 'OK') + ': Python 3.9+')
-    commands = ['git', 'ssh']
+    commands = ['git', 'ssh', 'node', 'npm', 'ares-setup-device', 'ares-novacom']
     if args.custom_home:
-        commands += ['node', 'npm', 'ares-package']
+        commands += ['ares-package']
     for command in commands:
         found = shutil.which(command)
         print(('OK' if found else 'MISSING') + ': ' + command)

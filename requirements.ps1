@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $wizardArgs = @($args)
 if ($wizardArgs -contains '--help' -or $wizardArgs -contains '-h') {
     Write-Output 'Usage: .\requirements.ps1 [requirements.py options]'
-    Write-Output 'Installs Python, Git and OpenSSH client. --custom-home adds Node/npm and webOS CLI.'
+    Write-Output 'Installs Python, Git, OpenSSH client, Node/npm and webOS CLI.'
     exit 0
 }
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
@@ -37,12 +37,14 @@ if ($capability.State -ne 'Installed') {
     if ($result.RestartNeeded) { throw 'Restart Windows, then rerun requirements.ps1.' }
 }
 Refresh-Path
-if ($wizardArgs -contains '--custom-home') {
+& {
     if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
         Install-WingetPackage 'OpenJS.NodeJS.LTS'
         Refresh-Path
     }
-    if (-not (Get-Command ares-package -ErrorAction SilentlyContinue)) {
+    if (-not (Get-Command ares-package -ErrorAction SilentlyContinue) -or
+        -not (Get-Command ares-setup-device -ErrorAction SilentlyContinue) -or
+        -not (Get-Command ares-novacom -ErrorAction SilentlyContinue)) {
         & npm.cmd install -g '@webos-tools/cli'
         if ($LASTEXITCODE -ne 0) { throw 'webOS CLI installation failed.' }
         Refresh-Path

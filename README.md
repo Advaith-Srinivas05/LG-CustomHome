@@ -37,10 +37,17 @@ powershell -ExecutionPolicy Bypass -File .\requirements.ps1 --host tv
 sh requirements.sh --host tv
 ```
 
-Both install Python 3.9+, Git and the OpenSSH client, then launch the TV setup
-wizard. Windows requires winget (Microsoft App Installer). Add `--custom-home`
-to also install Node.js/npm and the webOS CLI. The Python wizard remains available
+Both install Python 3.9+, Git, OpenSSH client, Node.js/npm and webOS CLI, then
+launch the TV setup wizard. Windows requires winget (Microsoft App Installer).
+Add `--custom-home` to check custom Home packaging tools. The Python wizard remains available
 as `python3 requirements.py --host tv` for computers already set up.
+
+For initial Developer Mode access, the wizard can run `ares-setup-device` and
+`ares-novacom --device DEVICE --getkey`. Follow the prompts to configure
+`prisoner` on port `9922`, enable Key Server in the TV app, and enter the TV
+passphrase directly into the LG CLI. See [LG's setup instructions](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app).
+Already rooted TVs skip this step. The Developer Mode key does not grant
+Homebrew root access: configure a separate root key and pass it with `--identity`.
 
 The wizard checks computer tools and trusted root SSH. If the TV is not rooted,
 it opens the upstream [rooting guide](https://www.webosbrew.org/rooting/).
@@ -49,9 +56,8 @@ Rooting and Homebrew installation may require TV/USB steps; webOS 2+ does not
 guarantee compatibility. Developer Mode alone is insufficient.
 
 You need Python 3.9+, Git, OpenSSH, and a rooted TV with Homebrew and
-key-authenticated root SSH. Node.js/npm and the
-[webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)
-are only needed for custom Home. Use `--check-only` to skip prompts/browser
+key-authenticated root SSH. [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)
+is included for Developer Mode key retrieval and custom Home. Use `--check-only` to skip prompts/browser
 opening, or `--identity` / `--known-hosts` for explicit SSH files.
 
 Replace `tv` in all commands with your TV's SSH alias or LAN address. Verify the TV's host key before connecting.
