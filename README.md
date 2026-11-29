@@ -14,15 +14,18 @@ Before starting, sign up for a free LG Developer Account: [https://webostv.devel
 
 _Note: Click login then look for the signup link below the login button_
 
+### Quick install requirements
+
 Download this repository (Code > Download ZIP), extract it, and open a terminal
-in that folder. Or clone it if Git is already installed:
+in that folder. Replace `tv` below with your TV's IP address or SSH alias.
+If Git is already installed, you can clone it instead:
 
 ```sh
 git clone https://github.com/ChrisTitusTech/lg-debloat.git
 cd lg-debloat
 ```
 
-**Windows:** run in Administrator PowerShell:
+**Windows** (Administrator PowerShell):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\requirements.ps1 --host tv
