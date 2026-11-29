@@ -5,7 +5,30 @@ import argparse
 import importlib.util
 from pathlib import Path
 import shutil
+import re
 import sys
+
+
+def tv_setup(version):
+    """Guide compatibility checks without treating a version as proof of rootability."""
+    match = re.fullmatch(r"(\d+)(?:\.\d+)*", version)
+    if not match or int(match[1]) < 2:
+        raise ValueError('Enter a webOS version of 2 or newer, such as 2.0 or 4.5.')
+    print('\nLG webOS ' + version + ' setup')
+    print('Find the exact model and software/firmware version in TV Settings > About.')
+    print('Firmware version and webOS version are different; record both.')
+    print('Check your exact model and firmware at https://cani.rootmy.tv/')
+    print('Follow the method linked by that checker: https://www.webosbrew.org/rooting/')
+    if int(match[1]) < 3 or version.startswith('3.0') or version == '3':
+        print('Older webOS: historical software methods have been patched. Do not assume')
+        print('GetMeNow or RootMy.TV works. If no method is listed, stop setup here.')
+    else:
+        print('The rooting guide lists DejaVuln for 3.5+ and faultmanager for 4.0+.')
+        print('These are candidates only; verify exact firmware compatibility first.')
+    print('Supported rooting tools commonly install Homebrew Channel automatically.')
+    print('Complete any USB or TV-screen steps required by that method, then open')
+    print('Homebrew Channel and confirm root status OK before continuing.')
+    print('There is no universal automatic rooting method for all LG webOS 2+ TVs.')
 
 
 def main():
@@ -17,7 +40,20 @@ def main():
                         help='Also check tools needed to package custom Home')
     parser.add_argument('--check-only', action='store_true',
                         help='Skip interactive setup prompts')
+    parser.add_argument('--webos', help='LG webOS version, such as 2.0 or 4.5')
     args = parser.parse_args()
+    version = args.webos
+    if not version and not args.check_only:
+        try:
+            version = input('TV webOS version (2 or newer): ').strip()
+        except (EOFError, KeyboardInterrupt):
+            print('\nSetup cancelled.', file=sys.stderr)
+            return 1
+    if version:
+        try:
+            tv_setup(version)
+        except ValueError as exc:
+            parser.error(str(exc))
     print('LG webOS Debloat requirements\n')
     print('1. TV access and Developer Mode')
     print('Developer Mode is for restricted app development; debloat requires root SSH.')

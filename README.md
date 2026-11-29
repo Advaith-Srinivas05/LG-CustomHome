@@ -13,7 +13,7 @@ TV images are actual 1920 x 1080 captures of the reference setup. Terminal captu
 Start with the guided setup checklist:
 
 ```sh
-python3 requirements.py --host tv
+python3 requirements.py --host tv --webos 4.5
 # Include packaging tools for the optional custom Home:
 python3 requirements.py --host tv --custom-home
 ```
@@ -22,7 +22,11 @@ The wizard walks through Developer Mode and Homebrew setup, checks computer
 tools, and verifies trusted root SSH. Follow the linked installation instructions
 on the TV; the wizard does not install or root it automatically. Use
 `--check-only` to skip prompts and `--identity` / `--known-hosts` as needed.
-Python 3.9+ is needed to start the wizard.
+Python 3.9+ is needed to start the wizard. LG webOS 2+ users are guided through
+model/firmware compatibility checks; this is not a guarantee that every TV can
+be rooted or debloated. Supported upstream rooting methods commonly install
+Homebrew automatically, but may require USB and TV-screen interaction. If no
+compatible method is available, setup must stop.
 
 - A rooted LG webOS TV with working, trusted, key-authenticated root SSH. Developer Mode alone is not enough.
 - Python 3.9+, Git and OpenSSH on your computer.
