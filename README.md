@@ -2,6 +2,8 @@
 
 Reduce LG promotions and unnecessary app preloading on a rooted LG TV. Keep Plex, YouTube, TV inputs, Settings and Homebrew. Optionally install a simple replacement Home screen.
 
+For basic steps EVERYONE can take use <https://cleanyour.tv/> - It has fantastic step by step features to remove off ANY AND ALL TVS!
+
 No firmware flashing, app-directory deletion, or third-party in-stream ad blocking. Changes are limited to recognized capabilities and recorded for restore.
 
 ![Custom Home on the reference LG webOS TV](docs/screenshots/custom-home.png)
