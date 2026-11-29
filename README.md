@@ -10,6 +10,12 @@ TV images are actual 1920 x 1080 captures of the reference setup. Terminal captu
 
 ## 1. Requirements
 
+Signup for a free LG Developer Account here: [https://webostv.developer.lge.com/](https://webostv.developer.lge.com/)
+
+<img width="451" height="353" alt="image" src="https://github.com/user-attachments/assets/01f68b19-49f9-4cb7-ab48-1a80a066ac37" />
+
+_Note: Click login then look for the signup link below the login button_
+
 Start with the guided setup checklist:
 
 ```sh
