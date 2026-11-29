@@ -14,15 +14,30 @@ Before starting, sign up for a free LG Developer Account: [https://webostv.devel
 
 _Note: Click login then look for the signup link below the login button_
 
-Install Python 3.9+, Git and OpenSSH, then download and run the setup wizard:
+Download this repository (Code > Download ZIP), extract it, and open a terminal
+in that folder. Or clone it if Git is already installed:
 
 ```sh
 git clone https://github.com/ChrisTitusTech/lg-debloat.git
 cd lg-debloat
-python3 requirements.py --host tv --webos 4.5
-# Include packaging tools for the optional custom Home:
-python3 requirements.py --host tv --custom-home
 ```
+
+**Windows:** run in Administrator PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\requirements.ps1 --host tv
+```
+
+**Linux:** Debian/Ubuntu, Fedora, Arch or openSUSE (sudo/root required):
+
+```sh
+sh requirements.sh --host tv
+```
+
+Both install Python 3.9+, Git and the OpenSSH client, then launch the TV setup
+wizard. Windows requires winget (Microsoft App Installer). Add `--custom-home`
+to also install Node.js/npm and the webOS CLI. The Python wizard remains available
+as `python3 requirements.py --host tv` for computers already set up.
 
 The wizard checks computer tools and trusted root SSH. If the TV is not rooted,
 it opens the upstream [rooting guide](https://www.webosbrew.org/rooting/).

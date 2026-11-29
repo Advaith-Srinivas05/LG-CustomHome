@@ -1,9 +1,9 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-find tv tools -name '*.sh' -exec sh -c 'for script do sh -n "$script" || exit; done' sh {} +
-find tv tools -name '*.sh' -exec shellcheck {} +
-find tv tools -name '*.sh' -exec shfmt -d {} +
+find tv tools requirements.sh -name '*.sh' -exec sh -c 'for script do sh -n "$script" || exit; done' sh {} +
+find tv tools requirements.sh -name '*.sh' -exec shellcheck {} +
+find tv tools requirements.sh -name '*.sh' -exec shfmt -d {} +
 node --check app/home.js
 node --check app/backgrounds.js
 node --check tv/home/home-keyfilter.js
