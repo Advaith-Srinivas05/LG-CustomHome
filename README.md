@@ -1,178 +1,142 @@
-# LG webOS Debloat
+# LG Custom Home
 
-Reduce LG promotions and unnecessary app preloading on a rooted LG TV. Keep Plex, YouTube, TV inputs, Settings and Homebrew. Optionally install a simple replacement Home screen.
+A replacement Home screen for rooted LG webOS TVs: five scenes with a glass clock, an app dock, and your own app layout. It also hides LG's promotions and switches LG's own Home off. Every change is recorded so it can be undone.
 
-For basic steps EVERYONE can take use <https://cleanyour.tv/> - It has fantastic step by step features to remove off ANY AND ALL TVS!
+![Home with the Night scene, the clock and the app dock](docs/screenshots/home.jpg)
 
-No firmware flashing, app-directory deletion, or third-party in-stream ad blocking. Changes are limited to recognized capabilities and recorded for restore.
+## What you get
 
-![Custom Home on the reference LG webOS TV](docs/screenshots/custom-home.png)
+- **Home button:** opens this Home, whether pressed or held.
+- **Power on:** Home opens when you turn the TV on with the remote.
+- **Return to Home:** leaving an app comes back to Home instead of the last input.
+- **Dock and More apps:** up to ten apps on the dock, the rest under More apps. Hold OK on an app to move, store or hide it.
+- **Top-right buttons:** Bluetooth, Wi-Fi and Inputs. Press up from the dock.
+- **Scenes:** follow the time of day, or pick one. 12 or 24 hour clock, or no clock.
+- **LG Home off:** LG's Home stays installed but no longer starts or preloads.
+- **Web inspector closed:** LG's web engine lets anyone on your network inspect apps on port 9998. Each boot closes it.
+- **Cleanup:** hides advertising, Brand Shop and demo tiles, and turns off promotion settings.
 
-## 1. Requirements
+No firmware is flashed and no LG app is deleted.
 
-Before starting, sign up for a free LG Developer Account: [https://webostv.developer.lge.com/](https://webostv.developer.lge.com/)
+| | |
+| --- | --- |
+| ![Golden hour scene](docs/screenshots/scene-golden.jpg) | ![Waterline scene](docs/screenshots/scene-water.jpg) |
+| ![Fog scene](docs/screenshots/scene-fog.jpg) | ![Rainforest dawn scene](docs/screenshots/scene-dawn.jpg) |
+| ![More apps](docs/screenshots/more.jpg) | ![Appearance settings](docs/screenshots/appearance.jpg) |
+| ![Apps settings](docs/screenshots/apps.jpg) | ![TV and cast settings](docs/screenshots/cast.jpg) |
 
-<img width="451" height="353" alt="image" src="https://github.com/user-attachments/assets/01f68b19-49f9-4cb7-ab48-1a80a066ac37" />
+## Before you start
 
-_Note: Click login then look for the signup link below the login button_
+Developed and used on one TV: webOS 5.6, 1 GB of RAM. Other webOS versions have different private settings; the installer skips what it does not recognise and refuses an unfamiliar Home-button setup. A full install from scratch on a second TV has not been tested. Keep SSH working so you can always undo.
 
-### Quick install requirements
+You need:
 
-Download this repository (Code > Download ZIP), extract it, and open a terminal
-in that folder. Replace `tv` below with your TV's IP address or SSH alias.
-If Git is already installed, you can clone it instead:
+- A rooted TV with [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel). Check your model at [Can I Root My TV?](https://cani.rootmy.tv/) and follow the [rooting guide](https://www.webosbrew.org/rooting/). LG's Developer Mode alone is not enough.
+- SSH turned on in Homebrew Channel's settings.
+- A computer on the same network with Python 3.9+, Git, OpenSSH and LG's [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation). The setup script below installs them.
+
+## 1. Set up
 
 ```sh
-git clone https://github.com/ChrisTitusTech/lg-debloat.git
-cd lg-debloat
+git clone https://github.com/Advaith-Srinivas05/LG-CustomHome.git
+cd LG-CustomHome
 ```
+
+Replace `tv` everywhere with your TV's IP address or SSH alias.
 
 **Windows** (Administrator PowerShell):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\requirements.ps1 --host tv
+powershell -ExecutionPolicy Bypass -File .\requirements.ps1 --host tv --custom-home
 ```
 
-**Linux:** Debian/Ubuntu, Fedora, Arch or openSUSE (sudo/root required):
+**Linux** (Debian/Ubuntu, Fedora, Arch or openSUSE):
 
 ```sh
-sh requirements.sh --host tv
+sh requirements.sh --host tv --custom-home
 ```
 
-Both install Python 3.9+, Git, OpenSSH client, Node.js/npm and webOS CLI, then
-launch the TV setup wizard. Windows requires winget (Microsoft App Installer).
-On Linux x64/ARM64, an older distro Node gets a checksum-verified Node 24
-installation under `~/.local/share/lg-debloat/node`; follow the printed PATH
-command for later custom Home builds. Run `sh requirements.sh` as your normal
-user; it requests sudo only for system packages.
-Add `--custom-home` to check custom Home packaging tools. The Python wizard remains available
-as `python3 requirements.py --host tv` for computers already set up.
+Both install the tools, check root SSH and print the next command. If SSH fails, choose `setup`: it creates a key, shows you the TV's fingerprint and adds the key without removing existing ones (Homebrew's default password is `alpine`). On a computer that already has the tools, run `python3 requirements.py --host tv --custom-home`.
 
-For initial Developer Mode access, the wizard can run `ares-setup-device` and
-`ares-novacom --device DEVICE --getkey`. Follow the prompts to configure
-`prisoner` on port `9922`, enable Key Server in the TV app, and enter the TV
-passphrase directly into the LG CLI. See [LG's setup instructions](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app).
-Already rooted TVs skip this step. The Developer Mode key does not grant
-Homebrew root access. After rooting, enable SSH in Homebrew Settings. If the
-root connection fails, choose `setup` in the wizard: it creates a separate key,
-asks SSH to verify the TV host fingerprint and prompt for the initial password
-(default `alpine`), then adds the public key without removing existing keys.
-It verifies root access and prints the next command with the correct key path.
-Choose `retry` after fixing TV/network settings or `quit` to stop. Keep the key
-on your computer; never share its private file. `--check-only` on the Python wizard skips setup; the platform installers still install packages.
+On Windows use `py -3` instead of `python3` below. If the setup printed a key path, add `--identity KEY_PATH` to every command.
 
-The wizard checks computer tools and trusted root SSH. If the TV is not rooted,
-it opens the upstream [rooting guide](https://www.webosbrew.org/rooting/).
-Check your exact model and firmware at [Can I Root My TV?](https://cani.rootmy.tv/).
-Rooting and Homebrew installation may require TV/USB steps; webOS 2+ does not
-guarantee compatibility. Developer Mode alone is insufficient.
-
-You need Python 3.9+, Git, OpenSSH, and a rooted TV with Homebrew and
-key-authenticated root SSH. [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)
-is included for Developer Mode key retrieval and custom Home. Use `--check-only` to skip prompts/browser
-opening, or `--identity` / `--known-hosts` for explicit SSH files.
-
-Replace `tv` in all commands with your TV's SSH alias or LAN address.
-The debloat script always logs in as root; `--host root@TV_IP` also works. Verify the TV's host key before connecting.
+## 2. Download the scenes, fonts and icons
 
 ```sh
-ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@tv id
-python3 lg-debloat.py --version
-```
-
-Use the key path printed by the wizard with `ssh -i KEY_PATH` and append
-`--identity KEY_PATH` to every debloat command below. On Windows, replace
-`python3` with `py -3`. The SSH command must report UID 0. For connection troubleshooting, see the [reference guide](docs/reference.md#access-and-backups).
-
-## 2. Choose and preview your cleanup
-
-```sh
-python3 lg-debloat.py plan --host tv
-```
-
-The default profile hides installed advertising, Brand Shop and demo tiles, disables supported promotion/ACR settings, and adjusts selected preload policies. It does not lock or uninstall apps. Unsupported settings are skipped.
-
-For a leaner setup with more built-in tiles hidden:
-
-```sh
-python3 lg-debloat.py plan --host tv --profile minimal
-python3 lg-debloat.py apply --host tv --profile minimal --dry-run
-```
-
-### Optional: custom Home
-
-For a launcher with YouTube, Plex, HDMI 1-3, Live TV, AV and Component, install the current LG CLI and preview the combined cleanup:
-
-```sh
-npm install -g @webos-tools/cli
 python3 tools/download-backgrounds.py
-python3 lg-debloat.py plan --host tv --profile minimal --custom-home
 ```
 
-The background download is optional: Home works with a dark fallback. The seven checksum-pinned public-domain photos rotate daily and are bundled offline. Short-press Home opens the custom launcher; hold Home for at least 1.5 seconds to open LG Home. The existing LG Home stays installed.
+They come from a fixed couch-tv version and are checked against known hashes. The TV itself downloads nothing.
 
-The script refuses an unfamiliar key-filter chain or an existing custom Home installation. These input IDs and the long-press fallback are model-dependent.
-
-## 3. Apply
-
-Review the plan, then apply using the **same options**. For the default profile:
+## 3. Preview
 
 ```sh
-python3 lg-debloat.py apply --host tv
+python3 lg-custom-home.py plan --host tv --profile minimal --custom-home
 ```
 
-If you planned the minimal/custom Home setup, append `--profile minimal` or `--profile minimal --custom-home` respectively to the apply command.
+Nothing is changed. Read the list: it names every app it will hide and every setting it will change. Use `--keep APP_ID` to leave an app alone.
 
-Keep `private/universal-state.json`: the script records original values before changing anything and verifies each write. The journal is private, tied to the TV's verified SSH host key, and never overwritten by a new apply.
+## 4. Install
 
-## 4. Verify and undo
+Use the same options as the preview:
 
 ```sh
-python3 lg-debloat.py status --host tv
+python3 lg-custom-home.py apply --host tv --profile minimal --custom-home
 ```
 
-Test Plex, YouTube, Settings, the inputs you use and both Home-button actions (if custom Home was installed). Reboot when ready, then run status again. Some preload policies are runtime-only and may reset on reboot.
+Then reboot the TV. Keep `private/universal-state.json`: it holds the original values and is the only way to undo. It is tied to your TV's SSH host key and is never overwritten.
 
-To preview and restore the original state:
+## 5. Check or undo
 
 ```sh
-python3 lg-debloat.py restore --host tv --dry-run
-python3 lg-debloat.py restore --host tv
-python3 lg-debloat.py status --host tv
+python3 lg-custom-home.py status --host tv
+python3 lg-custom-home.py restore --host tv --dry-run
+python3 lg-custom-home.py restore --host tv
 ```
 
-The journal is retained after restore. Use a new `--state` path for a later apply; do not delete your only recovery record. If a write or restore fails, keep the journal, resolve the error and retry restore.
+Reboot after a restore. If something else changed a value in the meantime, restore leaves it alone and tells you. LG may rewrite its own preload file after an update, which shows as `DRIFT` in status.
 
-## Other options
+Once installed, `--custom-home` refuses to install again; restore first, then apply the new version with a new `--state` file.
+
+## Options
 
 | Option | Purpose |
 | --- | --- |
-| `--dry-run` | Preview apply or restore without changes. |
-| `--keep APP_ID` | Preserve the selected app's visibility/preload policy; repeat as needed. |
-| `--state private/other-tv.json` | Separate journals for different TVs or runs; use the same path for status/restore. |
-| `--identity PATH`, `--known-hosts PATH` | Use explicit SSH key and trusted-host files. |
-| `--region REGION_NAME` | Choose a verified existing regional block-list file when discovery finds several. |
-| `--disable-auto-power-sync` | Disable HDMI-linked power control (all HDMI devices), without changing SIMPLINK. |
-| `--block-updates` | Optional Homebrew update-host blocking on reboot; if requested, verified last. Also prevents normal firmware security fixes. |
+| `--custom-home` | Install this Home and switch LG Home off. Without it only the cleanup runs. |
+| `--profile minimal` | Also hide LG's music, photo, guide, help and assistant tiles. |
+| `--keep APP_ID` | Leave an app visible and its preload unchanged. Repeat as needed. |
+| `--dry-run` | Preview apply or restore. |
+| `--state PATH` | Use a separate record for another TV or run. |
+| `--identity PATH`, `--known-hosts PATH` | SSH key and trusted-host file. |
+| `--region NAME` | Choose the app list when the TV has several. |
+| `--disable-auto-power-sync` | Stop HDMI devices and the TV powering each other on. SIMPLINK is unchanged. |
+| `--block-updates` | Turn on Homebrew's update blocking. This also stops LG's security fixes. |
+
+## If something goes wrong
+
+Over SSH, remove the startup hook and reboot, then run `restore`:
 
 ```sh
-python3 lg-debloat.py --help
+ssh root@tv 'rm /var/lib/webosbrew/init.d/41-lg-custom-home; reboot'
 ```
 
-The [standalone v0.1 release](https://github.com/ChrisTitusTech/lg-debloat/releases/tag/v0.1) supports cleanup without custom Home. The [v0.2 release](https://github.com/ChrisTitusTech/lg-debloat/releases/tag/v0.2) includes the setup installers and optional custom Home; use its full source archive for setup.
+The hidden-apps list is locked with `chattr +i`, because LG's server otherwise replaces it. `restore` unlocks it.
 
-## Testing and reference
+## Development
+
+| Path | Contents |
+| --- | --- |
+| `app/` | The Home app (ES5, for Chromium 68 and 1 GB of RAM) |
+| `tv/` | The Home-button filter and the startup hook |
+| `lg-custom-home.py` | The installer |
+| `tools/`, `tests/` | Asset download, icon, privacy scan and checks |
 
 ```sh
 sh tools/check.sh
 ```
 
-The checks use local fixtures, and also build a Home IPK if `ares-package` is available. See the [development requirements](docs/reference.md#development-and-privacy).
+It needs Python, Node.js, ShellCheck and shfmt, and is meant for Linux or macOS; on Windows a few installer tests fail because they call Unix tools. `private/` is ignored by Git: keep keys, records and backups there.
 
-Validated on a 2019-era webOS 4.x TV. Some changes reset after reboot;
-full live restore and fresh custom Home installation remain unverified.
-No measured speedup or universal compatibility is claimed.
+## Licence and credits
 
-See the single [reference guide](docs/reference.md) for manual firmware-specific overlays, AirPlay/optional apps, updates, backups, build steps, recovery and observed results.
-
-[MIT license](LICENSE) | [Photo credits and licensing](NOTICE)
+[MIT](LICENSE). The look, scenes and layout are adapted from [couch-tv](https://github.com/Seagey/couch-tv) by Seagey (MIT); the scenes were made for it with an AI image model. Inter and Antonio are under the SIL Open Font License 1.1, whose text ships in the app. LG, webOS and app names and icons belong to their owners; this project is not affiliated with them.

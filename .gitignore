@@ -21,6 +21,9 @@ __pycache__/
 /app/backgrounds/*.jpg
 /app/backgrounds/*.jpeg
 /app/backgrounds/*.png
+/app/backgrounds/*.webp
+/app/fonts/
+/app/icons/
 
 /app/icon.png
 /app/backgrounds/*.part

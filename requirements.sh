@@ -38,12 +38,12 @@ python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' || {
 	printf '%s\n' 'Python 3.9+ is required; upgrade your distribution Python.' >&2
 	exit 1
 }
-saved_node_prefix="$HOME/.local/share/lg-debloat/node"
+saved_node_prefix="$HOME/.local/share/lg-custom-home/node"
 if [ -x "$saved_node_prefix/bin/node" ] && "$saved_node_prefix/bin/node" -e 'process.exit(parseInt(process.versions.node,10) >= 20 ? 0 : 1)'; then
 	node_prefix="$saved_node_prefix"
-	LG_DEBLOAT_NODE_BIN="$node_prefix/bin"
-	export LG_DEBLOAT_NODE_BIN
-	PATH="$LG_DEBLOAT_NODE_BIN:$PATH"
+	LG_HOME_NODE_BIN="$node_prefix/bin"
+	export LG_HOME_NODE_BIN
+	PATH="$LG_HOME_NODE_BIN:$PATH"
 	export PATH
 fi
 if ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)'; then
@@ -69,21 +69,21 @@ if ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0
 	esac
 	curl -fsSL "$node_base/$node_archive" -o "$node_stage/$node_archive"
 	(cd "$node_stage" && sha256sum --check --ignore-missing SHASUMS256.txt)
-	node_prefix="$HOME/.local/share/lg-debloat/node"
+	node_prefix="$HOME/.local/share/lg-custom-home/node"
 	mkdir -p "$node_prefix"
 	tar -xJf "$node_stage/$node_archive" --strip-components=1 -C "$node_prefix"
-	LG_DEBLOAT_NODE_BIN="$node_prefix/bin"
-	export LG_DEBLOAT_NODE_BIN
-	PATH="$LG_DEBLOAT_NODE_BIN:$PATH"
+	LG_HOME_NODE_BIN="$node_prefix/bin"
+	export LG_HOME_NODE_BIN
+	PATH="$LG_HOME_NODE_BIN:$PATH"
 	export PATH
 	rm -rf "$node_stage"
 	trap - EXIT HUP INT TERM
 fi
-if [ -n "${LG_DEBLOAT_NODE_BIN:-}" ]; then
+if [ -n "${LG_HOME_NODE_BIN:-}" ]; then
 	printf '%s\n' 'For future terminals, run:'
 	# Keep $PATH literal for the user's future terminal.
 	# shellcheck disable=SC2016
-	python3 -c 'import os, shlex; print("export PATH=" + shlex.quote(os.environ["LG_DEBLOAT_NODE_BIN"]) + ":\"$PATH\"")'
+	python3 -c 'import os, shlex; print("export PATH=" + shlex.quote(os.environ["LG_HOME_NODE_BIN"]) + ":\"$PATH\"")'
 fi
 if ! command -v ares-setup-device >/dev/null 2>&1 || ! command -v ares-novacom >/dev/null 2>&1 || ! command -v ares-package >/dev/null 2>&1; then
 	if [ -n "${node_prefix:-}" ]; then

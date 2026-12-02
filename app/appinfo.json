@@ -1,16 +1,16 @@
 {
   "id": "org.example.minimalhome",
   "version": "1.0.0",
-  "vendor": "LG Debloat contributors",
+  "vendor": "Advaith Srinivas",
   "type": "web",
   "main": "index.html",
   "title": "Home",
   "uiRevision": 2,
-  "resolution": "1280x720",
+  "resolution": "1920x1080",
   "noSplashOnLaunch": true,
   "disableBackHistoryAPI": true,
   "supportQuickStart": false,
-  "inspectable": true,
+  "inspectable": false,
   "visible": true,
   "requiredACG": [
     "applications.launch"

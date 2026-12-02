@@ -1,72 +1,117 @@
 [
   {
-    "title": "Alaska lake sunset",
-    "file": "backgrounds/sunset-lake-tetlin-national-wildlife-refuge.jpg",
-    "source": "https://www.fws.gov/media/sunset-lake-tetlin-national-wildlife-refuge",
-    "image": "https://www.fws.gov/sites/default/files/styles/max_1300x1300/public/images/2024-03-5/14590.jpg?itok=sWov2-ls",
-    "license": "Public Domain (source page)",
-    "size": 672383,
-    "dimensions": "Large (1300 x 867)",
-    "sha256": "17471aaf3ee842ebb1283beabefadd9d71aa80eb0eadadda0e5fa0e5fa0ffc2d"
+    "file": "backgrounds/scene-night.jpg",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-night.jpg",
+    "sha256": "0a896b2ba859f7310b0f7cf6d1304d444f27223b7255f09d7949313e11e866a5"
   },
   {
-    "title": "Mountain vista",
-    "file": "backgrounds/scenic-mountains.jpg",
-    "source": "https://www.fws.gov/media/scenic-mountains",
-    "image": "https://www.fws.gov/sites/default/files/styles/max_1300x1300/public/images/2016-07/24097.jpg?itok=VLGeVj9x",
-    "license": "Public Domain (source page)",
-    "size": 990492,
-    "dimensions": "Large (1300 x 867)",
-    "sha256": "07162ab09ca9db8702e763af8c0af53a5f0b725d1d1983b217977bc2d2ca9600"
+    "file": "backgrounds/scene-night-glass.jpg",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-night-glass.jpg",
+    "sha256": "4a852ba319a280e69f7cc69357c6dfc2ee33084bf86d8bbec5b080a390893ce0"
   },
   {
-    "title": "Smoky Mountains",
-    "file": "backgrounds/scenic-view-great-smokey-mountains-national-park.jpg",
-    "source": "https://www.fws.gov/media/scenic-view-great-smokey-mountains-national-park",
-    "image": "https://www.fws.gov/sites/default/files/styles/max_1300x1300/public/images/2024-03-4/10820.jpg?itok=p7uhtyhM",
-    "license": "Public Domain (source page)",
-    "size": 788107,
-    "dimensions": "Large (1300 x 871)",
-    "sha256": "4941fc1d8f68f533f6be95aace3f826824c361cf147c7f815c510c164c560503"
+    "file": "backgrounds/scene-night-fg.webp",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-night-fg.webp",
+    "sha256": "034b3525f3f405c1458304932aec05ffc9791782fdbc76b5592b60173556ae8e"
   },
   {
-    "title": "Desert panorama",
-    "file": "backgrounds/desert-panorama.jpg",
-    "source": "https://www.fws.gov/media/desert-panorama",
-    "image": "https://www.fws.gov/sites/default/files/styles/max_1300x1300/public/images/2024-03-1/1858.jpg?itok=1Xy3j3fd",
-    "license": "Public Domain (source page)",
-    "size": 1062692,
-    "dimensions": "Large (1300 x 865)",
-    "sha256": "f7d0b695f6415fe91acd6383da5a827003c3b734acf9fe18564cb77ca8950650"
+    "file": "backgrounds/scene-golden.jpg",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-golden.jpg",
+    "sha256": "c134080d8fb9ab0a3b20a3a6aefcd73f6e6fb7a94108c409bf079a2991c50035"
   },
   {
-    "title": "Kofa desert mountains",
-    "file": "backgrounds/kofa-national-wildlife-refuge-landscape.jpg",
-    "source": "https://www.fws.gov/media/kofa-national-wildlife-refuge-landscape",
-    "image": "https://www.fws.gov/sites/default/files/styles/max_1300x1300/public/banner_images/2022-01/Kofa%20NWR.jpg?itok=64xHzX1Z",
-    "license": "Public Domain (source page)",
-    "size": 811414,
-    "dimensions": "Large (1300 x 864)",
-    "sha256": "784c9e9a94ac8c7ec0106a73f55798827f8769722a52cc3b62a2fc76b61e96ee"
+    "file": "backgrounds/scene-golden-glass.jpg",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-golden-glass.jpg",
+    "sha256": "86de4a3c74532d34b61e7e487604d4b67d90650fe063954c74bd627c20b92cb5"
   },
   {
-    "title": "Baca mountain landscape",
-    "file": "backgrounds/mountain-scenic.jpg",
-    "source": "https://www.fws.gov/media/mountain-scenic",
-    "image": "https://www.fws.gov/sites/default/files/styles/max_1300x1300/public/images/2016-07/24127.jpg?itok=xT0qXEL5",
-    "license": "Public Domain (source page)",
-    "size": 881949,
-    "dimensions": "Large (1300 x 867)",
-    "sha256": "a4b33f0d4e2d5dba15ecdba84b9256e60c5ff5a4a5617a8f5cd559510c15040a"
+    "file": "backgrounds/scene-golden-fg.webp",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-golden-fg.webp",
+    "sha256": "434b0b260d78769e51f5254dbbdb488e4eb03d27ea65c074cbf13acb1f672b02"
   },
   {
-    "title": "Cabeza Prieta desert",
-    "file": "backgrounds/desert-landscape.jpg",
-    "source": "https://www.fws.gov/media/desert-landscape",
-    "image": "https://www.fws.gov/sites/default/files/styles/max_1300x1300/public/images/2010-12/11867.jpg?itok=SNTCvQd-",
-    "license": "Public Domain (source page)",
-    "size": 728130,
-    "dimensions": "Large (1300 x 867)",
-    "sha256": "e7f09df0288a3f94bca76f6a4429f20e3078578b3b92dd0cf48de070ac43101f"
+    "file": "backgrounds/scene-water.jpg",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-water.jpg",
+    "sha256": "087b639e30b3aa1ced9a6d357c1ae56bd8ad1042559e0234657eccb00a95472a"
+  },
+  {
+    "file": "backgrounds/scene-water-glass.jpg",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-water-glass.jpg",
+    "sha256": "57237dc604bd43dcab060b9a68ab8e8101401d34a194ecdc17579b2980c99918"
+  },
+  {
+    "file": "backgrounds/scene-fog.jpg",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-fog.jpg",
+    "sha256": "ed7950658a0eb1fc07618ecbb5d66bf3918e128b2b61fe23c2724918d00951fc"
+  },
+  {
+    "file": "backgrounds/scene-fog-glass.jpg",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-fog-glass.jpg",
+    "sha256": "59b29acfb7cc8459cf25079c3505c23cab0ac0b65b7a74d07d09618293e81212"
+  },
+  {
+    "file": "backgrounds/scene-fog-fg.webp",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-fog-fg.webp",
+    "sha256": "46f82bbf405f14afab0ded816703b5bb3d72d57ca8724b7ce826ad2ee2a07b36"
+  },
+  {
+    "file": "backgrounds/scene-dawn.jpg",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-dawn.jpg",
+    "sha256": "2ae089d4d1af213c1ce3434c06fd3e75947f9656eb43138347b5549216ca5dc3"
+  },
+  {
+    "file": "backgrounds/scene-dawn-glass.jpg",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-dawn-glass.jpg",
+    "sha256": "862e9df16e41ac95e6a9f8bda40dd0de3a514c5ceb9a21e1a9fb248d39dc1471"
+  },
+  {
+    "file": "backgrounds/scene-dawn-fg.webp",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/backgrounds/scene-dawn-fg.webp",
+    "sha256": "3e2a8a6371199ef749c9842c91378d7c54dc47a67e2590334a5d7ff1a0288ae6"
+  },
+  {
+    "file": "fonts/antonio-latin-300.woff2",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/fonts/antonio-latin-300.woff2",
+    "sha256": "64218306606f079637bd2185f8d9ae9c4d4033df1fe35194c9b82494df27819d"
+  },
+  {
+    "file": "fonts/inter-latin-wght-normal.woff2",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/fonts/inter-latin-wght-normal.woff2",
+    "sha256": "f052ee44c3728dfd23aba8a4567150bc314d23903026fbb6ad089422c2df56af"
+  },
+  {
+    "file": "fonts/OFL.txt",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/fonts/OFL.txt",
+    "sha256": "7756fa18c56ca4f5ce8c8eb47bdfe8aab3fca876a30d8c0527512f671dd4f2ee"
+  },
+  {
+    "file": "icons/youtube-512.png",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/app-icons/youtube-512.png",
+    "sha256": "a2e2e932c051ac8efbb15beb1cac97af1f397812dc0538276e8af9ef008fea2b"
+  },
+  {
+    "file": "icons/netflix-512.png",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/app-icons/netflix-512.png",
+    "sha256": "2a2a4998390667b95db467961d86f6a0af052b67c154fa7ed7b47ae6aecf29b8"
+  },
+  {
+    "file": "icons/prime-512.png",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/app-icons/prime-512.png",
+    "sha256": "a99a67e348490dc5d7c8c4703c5ef486e8ddbbb488a11c2b2ee053f130d6d1c6"
+  },
+  {
+    "file": "icons/spotify-512.png",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/app-icons/spotify-512.png",
+    "sha256": "76352cfe92c8177f52eb0ae6b773ff4933a2ce1c375099efeafc89e29d50194e"
+  },
+  {
+    "file": "icons/twitch-512.png",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/app-icons/twitch-512.png",
+    "sha256": "f39d11c7cce7498e584820ea8c9017619b533cce74a938ef6b5891b3b269e7c2"
+  },
+  {
+    "file": "icons/appletv-512.png",
+    "image": "https://raw.githubusercontent.com/Seagey/couch-tv/82ea9a14b62b949c10e49c7c848fae59fe060caa/tv-home/web/app-icons/appletv-512.png",
+    "sha256": "7d7cac446a3fcec7ff40f173673343d0c5d93783045168fc2a1b3bb347c55274"
   }
 ]

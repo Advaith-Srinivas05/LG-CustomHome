@@ -19,18 +19,15 @@ rules = {
 }
 # Only these exact, visually reviewed documentation captures are allowed.
 reviewed_screenshots = {
-    "docs/screenshots/cli-apply.png": "4c61e814598b620d97caa129a843d8d93cfda4dd0a1c30ddecef8fba0bdf3736",
-    "docs/screenshots/cli-plan.png": "974beaaf99382c625b5c5fe22934a9c3edaf7d4479ec31cffe827ce3c2dcacad",
-    "docs/screenshots/cli-restore-preview.png": "7e16ee2f92e00a3b64e9654d8b51dd80fd92da0765c635c7a313ee75bee37856",
-    "docs/screenshots/cli-verified.png": "d82392aa703837158fc0db472776f10ca79b85a0f3ab941f3535395456496beb",
-    "docs/screenshots/custom-home.png": "8c9a59a6f81dc65a2a5c9d43fddbc989384d0fdf8a2e3358f116e934bcf9998c",
-    "docs/screenshots/hdmi-input.png": "cd9e9080c52a5b972ed7be8ff33eadbd2af4260294ffb711a9ed1d57d5add3f3",
-    "docs/screenshots/hdmi-selected.png": "7828f88b1607e4bd9bedf3da1e0c20bd934699c11c2ae73a7aac4dbaff393127",
-    "docs/screenshots/homebrew-channel.png": "01ec0d064241df847c9c78371c4567cb882c00b704aa2005fcf953d8bb09e415",
-    "docs/screenshots/homebrew-settings.png": "bfccb5578f231944a39837fafb685c9341c336aa6f286551d1df52ea721806e0",
-    "docs/screenshots/lg-additional-settings.png": "28e8d6fd9beb46eab8bca4a37da32d8d69cd44dd6cf43cea0dde6ccf9efc78f8",
-    "docs/screenshots/lg-home-promotion.png": "1c6102611d4bf71ecbcd6ab8db8532543d79ba3cb34f0f3e7bda71ff61541289",
-    "docs/screenshots/lg-home-ribbon.png": "2ea09e012951ccc47b290a83437346e36c82af7b286cc4fed93756a9be846004",
+    "docs/screenshots/appearance.jpg": "860fa8d2e65f7e660100a32219451f25cd76f200cee123c8d386df0615de5d22",
+    "docs/screenshots/apps.jpg": "7d014a741ed0023baad115eb8aae20ec56efdabea09954a241e3287822174f30",
+    "docs/screenshots/cast.jpg": "5a8f817670e227723fd117b3ab1310517b031e7edc8e20349ff13544afafe3d3",
+    "docs/screenshots/home.jpg": "9b7a8e64446746aab1e7bf399d588b17f410426ee31e251f34ec6b884cfe82b2",
+    "docs/screenshots/more.jpg": "c9970c07657944148e4353bcf5852cb281140037c8890987644f51f0309ee20c",
+    "docs/screenshots/scene-dawn.jpg": "cdaab712e530f3ffa66a717097e04dbd186285931f9d1519a72cefb20cd5fe60",
+    "docs/screenshots/scene-fog.jpg": "480617e23fcd8b635cc3a5f4a66afce586c60f554a3aa626d9a819ccfcbe9735",
+    "docs/screenshots/scene-golden.jpg": "f94ff867f23167c2455d2285ae1c2b1e7a42c83a8229c4a7c4a85dd959760bef",
+    "docs/screenshots/scene-water.jpg": "817e2084a1ffa313702175759fb6993f9d5624756164b4c6e834093b8ec1b9d2",
 }
 
 paths = subprocess.check_output(["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"]).split(b"\0")

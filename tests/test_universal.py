@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 
-spec = importlib.util.spec_from_file_location("debloat", "lg-debloat.py")
+spec = importlib.util.spec_from_file_location("lg_custom_home", "lg-custom-home.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
@@ -43,8 +43,9 @@ class Remote:
     def read_file(self, path):
         return copy.deepcopy(self.files.get(path))
 
-    def write_file(self, path, value):
+    def write_file(self, path, value, lock=None):
         self.writes.append(("file", path))
+        self.locked = lock
         self.files[path] = copy.deepcopy(value)
 
     def luna(self, uri, payload):
@@ -97,7 +98,12 @@ class HomeRemote(Remote):
     def __init__(self):
         super().__init__()
         self.home_version = None
-        self.filter_source = None
+        self.home_files = {}
+        self.alive = ["com.webos.app.voice", *m.STOCK_HOMES, "airplay"]
+        self.settings["general", "defaultApps"] = {"home": m.STOCK_HOMES[1]}
+        self.settings["general", "checkHomeAutoLaunchValue"] = "default"
+        self.settings["general", "homeAutoLaunch"] = "on"
+        self.policies.update({app: True for app in m.STOCK_HOMES})
         self.chain = [
             {"handler": "handleScreenSaver", "file": "/stock/screen.js"},
             {"handler": "handleAccessibility", "file": "/stock/access.js"},
@@ -114,20 +120,29 @@ class HomeRemote(Remote):
         if uri == m.HOME_CONFIG + "/getConfigs":
             return {
                 "returnValue": True,
-                "configs": {m.HOME_CHAIN: copy.deepcopy(self.chain)},
+                "configs": {
+                    m.HOME_CHAIN: copy.deepcopy(self.chain),
+                    m.KEEP_ALIVE: copy.deepcopy(self.alive),
+                },
             }
         if uri == m.HOME_CONFIG + "/setConfigs":
+            if m.KEEP_ALIVE in payload["configs"]:
+                self.alive = copy.deepcopy(payload["configs"][m.KEEP_ALIVE])
+                return {"returnValue": True}
             self.writes.append("routing")
             self.chain = copy.deepcopy(payload["configs"][m.HOME_CHAIN])
             return {"returnValue": True}
         return super().luna(uri, payload)
 
-    def read_home_filter(self):
-        return self.filter_source
+    def read_home_file(self, path):
+        return self.home_files.get(path)
 
-    def write_home_filter(self, value):
-        self.writes.append("filter")
-        self.filter_source = value
+    def write_home_file(self, path, value, mode="644"):
+        self.writes.append("filter" if mode == "644" else "hook")
+        if value is None:
+            self.home_files.pop(path)
+        else:
+            self.home_files[path] = value
 
     def install_home(self, package):
         self.writes.append("install")
@@ -154,7 +169,7 @@ class Universal(unittest.TestCase):
             with self.subTest(flags=flags), tempfile.TemporaryDirectory() as temp:
                 r = HomeRemote()
                 r.binding = "fixture"
-                before = copy.deepcopy((r.files, r.policies, r.settings, r.chain, r.flag))
+                before = copy.deepcopy((r.files, r.policies, r.settings, r.chain, r.alive, r.flag))
                 journal = Path(temp) / "private/universal-state.json"
 
                 def invoke(action, *options):
@@ -165,7 +180,7 @@ class Universal(unittest.TestCase):
                             m.sys,
                             "argv",
                             [
-                                "lg-debloat.py", action, "--host", "example-tv",
+                                "lg-custom-home.py", action, "--host", "example-tv",
                                 "--state", str(journal), *options,
                             ],
                         ),
@@ -192,9 +207,9 @@ class Universal(unittest.TestCase):
                 self.assertEqual(journal.read_bytes(), recorded)
                 self.assertIn("Restored;", invoke("restore"))
                 self.assertEqual(invoke("status").count("MATCH "), count)
-                self.assertEqual(before, (r.files, r.policies, r.settings, r.chain, r.flag))
+                self.assertEqual(before, (r.files, r.policies, r.settings, r.chain, r.alive, r.flag))
                 self.assertIsNone(r.home_version)
-                self.assertIsNone(r.filter_source)
+                self.assertFalse(r.home_files)
                 self.assertTrue(journal.exists())
 
     @unittest.skipUnless(shutil.which("ares-package"), "webOS CLI not installed")
@@ -254,8 +269,48 @@ class Universal(unittest.TestCase):
             m.restore(device, state, journal)
             self.assertEqual(r.writes[3:], ["routing", "filter", "remove"])
             self.assertEqual(r.chain, original)
-            self.assertIsNone(r.filter_source)
+            self.assertFalse(r.home_files)
             self.assertIsNone(r.home_version)
+
+    def test_custom_home_switches_lg_home_off_and_undoes_it(self):
+        r = HomeRemote()
+        device = m.Device(r)
+        changes = m.plan(device, custom_home=True)[0]
+        stock = changes[3:10]
+        self.assertEqual(
+            [c.get("key") or c.get("id") or c.get("name") or c["kind"] for c in stock],
+            ["defaultApps", "checkHomeAutoLaunchValue", "homeAutoLaunch",
+             *m.STOCK_HOMES, m.KEEP_ALIVE, "home-hook"],
+        )
+        self.assertIn("close_inspector", stock[-1]["after"])
+        before = copy.deepcopy((r.settings, r.policies, r.alive))
+        with tempfile.TemporaryDirectory() as directory:
+            journal = Path(directory) / "state.json"
+            state = m.apply(device, stock, journal, "fixture")
+            self.assertEqual(r.alive, ["com.webos.app.voice", "airplay"])
+            self.assertEqual(r.settings["general", "defaultApps"], {"home": m.HOME_ID})
+            self.assertEqual(list(r.home_files), [m.HOME_HOOK])
+            self.assertEqual(m.plan_stock_home_off(device), ([], []))
+            m.restore(device, state, journal)
+        self.assertEqual(before, (r.settings, r.policies, r.alive))
+        self.assertFalse(r.home_files)
+        r.settings["general", "defaultApps"] = None
+        r.alive = None
+        self.assertEqual(len(m.plan_stock_home_off(device)[1]), 2)
+
+    def test_block_list_is_locked_after_apply_and_unlocked_for_restore(self):
+        r = Remote()
+        device = m.Device(r)
+        change = m.plan(device)[0][0]
+        device.write(change, change["after"])
+        self.assertIs(r.locked, True)
+        device.write(change, change["before"])
+        self.assertIs(r.locked, False)
+
+    def test_home_file_paths_are_fixed(self):
+        for path in ["/etc/passwd", "/var/lib/../etc/x", "/var/lib/a;b"]:
+            with self.assertRaises(m.Failure):
+                m.home_path({"path": path})
 
     def test_custom_home_refuses_existing_or_unfamiliar_routing(self):
         r = HomeRemote()
@@ -264,6 +319,19 @@ class Universal(unittest.TestCase):
             m.plan(m.Device(r), custom_home=True)
         r.chain.pop()
         r.chain.reverse()
+        with self.assertRaisesRegex(m.Failure, "Unfamiliar Home key filter order"):
+            m.plan(m.Device(r), custom_home=True)
+        self.assertFalse(r.writes)
+
+    def test_custom_home_follows_accessibility_on_webos_5_6(self):
+        r = HomeRemote()
+        r.chain.insert(1, {"handler": "handleHotelmode", "file": "/stock/app.js"})
+        original = copy.deepcopy(r.chain)
+        routing = m.plan(m.Device(r), custom_home=True)[0][2]
+        self.assertEqual(routing["before"], original)
+        self.assertEqual(routing["after"][3]["handler"], m.HOME_HANDLER)
+        self.assertEqual(routing["after"][:3] + routing["after"][4:], original)
+        r.chain[1]["handler"] = "handleUnknown"
         with self.assertRaisesRegex(m.Failure, "Unfamiliar Home key filter order"):
             m.plan(m.Device(r), custom_home=True)
         self.assertFalse(r.writes)
@@ -480,7 +548,7 @@ class Universal(unittest.TestCase):
     def test_help_does_not_require_connection(self):
         self.assertEqual(
             subprocess.run(
-                ["python3", "lg-debloat.py", "--help"], capture_output=True
+                ["python3", "lg-custom-home.py", "--help"], capture_output=True
             ).returncode,
             0,
         )
@@ -501,7 +569,7 @@ class Universal(unittest.TestCase):
                     m.sys,
                     "argv",
                     [
-                        "lg-debloat.py",
+                        "lg-custom-home.py",
                         "apply",
                         "--host",
                         "example-tv",
@@ -535,7 +603,7 @@ class Universal(unittest.TestCase):
                 return SimpleNamespace(returncode=0)
             with patch.object(m.subprocess, 'run', side_effect=run):
                 ssh.pin_host_key(observed)
-            self.assertIn('HostKeyAlias=lg-debloat-pinned', ssh.options)
+            self.assertIn('HostKeyAlias=lg-custom-home-pinned', ssh.options)
             self.assertTrue(any(option.startswith('UserKnownHostsFile="') for option in ssh.options))
             self.assertIn('HostKeyAlgorithms=ssh-ed25519', ssh.options)
             parsed = subprocess.run(['ssh', '-G'] + ssh.options + [ssh.target], capture_output=True, text=True)

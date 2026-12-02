@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guided workstation and TV SSH setup for LG webOS Debloat."""
+"""Guided workstation and TV SSH setup for LG Custom Home."""
 
 import argparse
 import os
@@ -130,14 +130,14 @@ def main():
             tv_setup(version)
         except ValueError as exc:
             parser.error(str(exc))
-    print('LG webOS Debloat requirements\n')
+    print('LG Custom Home requirements\n')
     print('1. TV access and Developer Mode')
-    print('Developer Mode is for restricted app development; debloat requires root SSH.')
+    print('Developer Mode is for restricted app development; this project requires root SSH.')
     print('For an unrooted TV, follow LG Developer Mode setup when your chosen')
     print('Homebrew installation method requires it:')
     print('https://webostv.developer.lge.com/develop/getting-started/developer-mode-app')
     print('Check the Developer Mode app on the TV and follow its setup instructions.')
-    print('On an already rooted TV, do not reinstall Developer Mode just for debloat.\n')
+    print('On an already rooted TV, do not reinstall Developer Mode just for this.\n')
     print('2. Homebrew Channel and root access')
     print('Follow the installation instructions appropriate to your model and firmware:')
     print('https://github.com/webosbrew/webos-homebrew-channel')
@@ -185,7 +185,7 @@ def main():
         print('\nInstall the missing requirements and rerun this wizard.')
         return 1
     spec = importlib.util.spec_from_file_location(
-        'lg_debloat', Path(__file__).resolve().with_name('lg-debloat.py'))
+        'lg_custom_home', Path(__file__).resolve().with_name('lg-custom-home.py'))
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -214,7 +214,7 @@ def main():
                 print('Key setup failed: ' + str(error), file=sys.stderr)
                 print('Existing keys were retained. Check Homebrew SSH settings and retry.')
     launcher = 'py -3' if sys.platform == 'win32' else 'python3'
-    command = [launcher, 'lg-debloat.py', 'plan', '--host', args.host]
+    command = [launcher, 'lg-custom-home.py', 'plan', '--host', args.host]
     if args.identity:
         command += ['--identity', args.identity]
     if args.known_hosts:
@@ -222,8 +222,8 @@ def main():
     if args.custom_home:
         command += ['--custom-home']
     print('Requirements checked. Run this from the repository folder:')
-    if os.environ.get('LG_DEBLOAT_NODE_BIN'):
-        print('export PATH=' + shlex.quote(os.environ['LG_DEBLOAT_NODE_BIN']) + ':"$PATH"')
+    if os.environ.get('LG_HOME_NODE_BIN'):
+        print('export PATH=' + shlex.quote(os.environ['LG_HOME_NODE_BIN']) + ':"$PATH"')
     if sys.platform == 'win32':
         print(subprocess.list2cmdline(['py', '-3'] + command[1:]))
     else:

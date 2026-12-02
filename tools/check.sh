@@ -5,9 +5,10 @@ find tv tools requirements.sh -name '*.sh' -exec sh -c 'for script do sh -n "$sc
 find tv tools requirements.sh -name '*.sh' -exec shellcheck {} +
 find tv tools requirements.sh -name '*.sh' -exec shfmt -d {} +
 node --check app/home.js
-node --check app/backgrounds.js
-node --check tv/home/home-keyfilter.js
+node --check app/scenes.js
+node --check tv/home-keyfilter.js
 node tests/home.test.cjs
-python3 lg-debloat.py --help >/dev/null
+sh tests/power-home.test.sh
+python3 lg-custom-home.py --help >/dev/null
 python3 -m unittest discover -s tests -p 'test_*.py'
 python3 tools/privacy-check.py
